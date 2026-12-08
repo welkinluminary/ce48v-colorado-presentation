@@ -1,92 +1,25 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>CE 48V Phone Remote</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: #09141F; color: #F8FAFC; font-family: system-ui, sans-serif; padding: 14px; display: flex; flex-direction: column; gap: 12px; height: 100dvh; }
-    .top { display: flex; justify-content: space-between; align-items: center; background: #102133; padding: 10px 14px; border-radius: 12px; font-size: 13px; }
-    .big-nav { display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; }
-    button { border: none; border-radius: 14px; font-weight: 700; cursor: pointer; font-size: 16px; }
-    .btn-prev { background: #1E293B; color: #CBD5E1; padding: 22px; }
-    .btn-next { background: #22D3EE; color: #09141F; padding: 22px; font-size: 20px; }
-    .panel { background: #102133; border: 1px solid rgba(148,163,184,0.22); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-    .lbl { font-size: 11px; color: #22D3EE; font-family: monospace; text-transform: uppercase; display: flex; justify-content: space-between; }
-    input[type="range"] { width: 100%; accent-color: #22D3EE; height: 26px; }
-    .mini-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-    .mini-btn { background: #1E293B; color: #E2E8F0; padding: 9px 4px; font-size: 12px; border-radius: 8px; }
-    #laser-pad {
-      flex: 1; min-height: 120px; background: radial-gradient(circle, #172A40, #0B1622);
-      border: 2px dashed rgba(239,68,68,0.55); border-radius: 16px;
-      display: flex; align-items: center; justify-content: center; color: #FCA5A5; font-size: 13px; touch-action: none;
-    }
-  </style>
-</head>
-<body>
-  <div class="top">
-    <span id="slide-info">Slide 01 / 15</span>
-    <span id="conn-badge" style="color:#F97316; font-family:monospace;">Connecting...</span>
-  </div>
-
-  <div class="big-nav">
-    <button class="btn-prev" onclick="send({type:'nav', dir:-1})">← GERİ</button>
-    <button class="btn-next" onclick="send({type:'nav', dir:1})">İLERİ →</button>
-  </div>
-
-  <div class="panel">
-    <div class="lbl"><span>Lake Mead Elevation (Slide 5)</span><span id="elev-read">1045 ft</span></div>
-    <input type="range" min="895" max="1100" step="5" value="1045" oninput="document.getElementById('elev-read').textContent=this.value+' ft'; send({type:'mead', elev:Number(this.value)})" />
-    <div class="lbl" style="margin-top:4px;"><span>463 → 4 Filtering (Slide 7)</span></div>
-    <div class="mini-row">
-      <button class="mini-btn" onclick="send({type:'pc', phase:0})">463</button>
-      <button class="mini-btn" onclick="send({type:'pc', phase:1})">14</button>
-      <button class="mini-btn" style="background:#7F1D1D" onclick="send({type:'pc', phase:2})">Trap!</button>
-      <button class="mini-btn" onclick="send({type:'pc', phase:3})">9</button>
-      <button class="mini-btn" style="background:#065F46" onclick="send({type:'pc', phase:4})">4</button>
-    </div>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px;">
-      <button class="mini-btn" onclick="send({type:'peek'})">🗺️ Harita Odak</button>
-      <button class="mini-btn" onclick="send({type:'sowReplay'})">↻ 500 SOW Tekrar</button>
-    </div>
-  </div>
-
-  <div id="laser-pad">🔴 Parmağını burada gezdir = Ekranda Sanal Lazer</div>
-
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script>
-    const room = new URLSearchParams(location.search).get('room');
-    const badge = document.getElementById('conn-badge');
-    let conn = null;
-
-    function send(data) { if (conn && conn.open) conn.send(data); }
-
-    if (room) {
-      const peer = new Peer();
-      peer.on('open', () => {
-        conn = peer.connect(room);
-        conn.on('open', () => { badge.textContent = 'Connected ✓'; badge.style.color = '#10B981'; });
-        conn.on('data', m => {
-          if (m.type === 'state') document.getElementById('slide-info').textContent = `${m.index + 1}/15 · ${m.meta.q} (${m.meta.speaker})`;
-        });
-      });
-    } else {
-      badge.textContent = 'QR ile açın';
-    }
-
-    const pad = document.getElementById('laser-pad');
-    function sendLaser(e, active) {
-      if (!active) { send({ type: 'laser', active: false }); return; }
-      const t = e.touches ? e.touches[0] : e;
-      const r = pad.getBoundingClientRect();
-      const x = Math.max(0, Math.min(1, (t.clientX - r.left) / r.width));
-      const y = Math.max(0, Math.min(1, (t.clientY - r.top) / r.height));
-      send({ type: 'laser', active: true, x, y });
-    }
-    pad.addEventListener('touchstart', e => { e.preventDefault(); sendLaser(e, true); });
-    pad.addEventListener('touchmove',  e => { e.preventDefault(); sendLaser(e, true); });
-    pad.addEventListener('touchend',   () => sendLaser(null, false));
-  </script>
-</body>
-</html>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>CE48V Phone Remote</title><style>
+*{box-sizing:border-box}body{margin:0;background:#09141f;color:#f8fafc;font:14px system-ui,sans-serif;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:100dvh}.top,.panel{background:#102133;border:1px solid #304458;border-radius:12px;padding:12px}.top{display:flex;justify-content:space-between;gap:8px;align-items:center}.top span:last-child{font:12px monospace;color:#fb923c;text-align:right}.big-nav{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}button{border:1px solid #34465b;border-radius:10px;background:#1e293b;color:#e2e8f0;padding:10px 12px;font:600 13px system-ui;cursor:pointer;min-height:40px}.big-nav button{font-size:18px;padding:17px}.next,button.selected{background:#22d3ee;color:#09141f;border-color:#22d3ee}button:disabled{opacity:.4}.panel{display:flex;flex-direction:column;gap:8px}.label{font:11px monospace;color:#22d3ee;text-transform:uppercase;letter-spacing:.05em}.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.row button{flex:1}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.grid button{overflow-wrap:anywhere}input[type=range]{width:100%;accent-color:#22d3ee}.note{font-size:11px;color:#94a3b8;line-height:1.4}#laser-pad{flex:1;min-height:160px;max-height:40vh;aspect-ratio:16/9;border:2px dashed #ef444480;border-radius:14px;background:radial-gradient(#172a40,#0b1622);display:grid;place-items:center;text-align:center;color:#fca5a5;touch-action:none;user-select:none}#map-preview{position:relative;display:none;aspect-ratio:4/3;overflow:hidden;border-radius:10px;background:#0b1622}#map-preview.open{display:block}#map-preview img{width:100%;height:100%;object-fit:fill}#map-preview button{position:absolute;transform:translate(-50%,-50%);min-height:24px;padding:4px 6px;font-size:10px;background:#102133de;border-color:#22d3ee}#error{color:#fda4af;font-size:12px;line-height:1.4}#specific:empty{display:none}.small{font-size:11px}
+</style></head><body>
+<div class="top"><span id="slide-info">Slide —</span><span id="conn-badge">Connecting…</span></div>
+<div class="big-nav"><button onclick="send({type:'nav',dir:-1})">← GERİ</button><button class="next" onclick="send({type:'nav',dir:1})">İLERİ →</button></div>
+<div class="panel" id="specific"></div>
+<div class="panel"><div class="label">GLOBAL CONTROLS</div><div class="row"><button id="map-btn" onclick="toggleMap()">Map focus</button><button onclick="send({type:'close'})">Close figure</button></div><div class="row"><button id="laser-btn" onclick="send({type:'mode',mode:'laser'})">Laser</button><button id="lens-btn" onclick="send({type:'mode',mode:'magnifier'})">Magnifier</button><button id="hover-btn" onclick="send({type:'hover',enabled:!state.hoverEnabled})">Hover focus</button></div><div class="row"><button onclick="send({type:'focusHovered'})">Focus hovered card</button><button onclick="connect()">Reconnect</button></div><div id="map-preview"><img src="assets/Colorado_River_basin_map.png" alt="Colorado River Basin"><button style="left:50.5%;top:38.5%" onclick="station('powell')">Powell</button><button style="left:47.2%;top:44%" onclick="station('lees')">Lees Ferry</button><button style="left:28.5%;top:52%" onclick="station('mead')">Mead</button><button style="left:25.5%;top:86.5%" onclick="station('imperial')">Imperial</button><button style="left:22.5%;top:94%" onclick="station('delta')">Delta</button></div><div id="error"></div></div>
+<div id="laser-pad">Parmağını burada gezdir<br>Virtual laser / magnifier</div><div class="note">Remote controls require an open PeerJS data channel. If connection fails, rescan the current QR or use another network. Same-browser tabs can use a local fallback.</div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script><script>
+const room=new URLSearchParams(location.search).get('room'),badge=document.getElementById('conn-badge'),err=document.getElementById('error'),specific=document.getElementById('specific');let peer=null,conn=null,retry=null,deadline=null,attempt=0,local=null,localReady=false,state={},renderKey='',generation=0;
+function status(t,c='#fb923c',e=''){badge.textContent=t;badge.style.color=c;err.textContent=e}
+function send(m){if(conn?.open){try{conn.send(m);return}catch(e){status('Send failed')}}if(localReady&&local){local.postMessage(m);return}if(m.type!=='laser')status('Not connected','#fb923c','Reconnect or scan the latest QR code.');}
+function receive(m){if(m?.type!=='state')return;state=m;document.getElementById('slide-info').textContent=`${m.index+1}/${m.total} · ${m.meta.q} · ${m.meta.speaker}`;render();}
+function reconnectLater(g,msg){if(g!==generation)return;clearTimeout(deadline);clearTimeout(retry);status('Reconnecting…','#fb923c',msg||'Check host page and internet.');if(attempt<6)retry=setTimeout(connect,Math.min(7000,1200+attempt*700));else status('Connection failed','#fb923c','Tap Reconnect or scan the current QR again.');}
+function connect(){if(!room){status('QR ile açın');return;}clearTimeout(retry);clearTimeout(deadline);const g=++generation;attempt++;if(conn)try{conn.close()}catch(e){}if(peer&&!peer.destroyed)peer.destroy();conn=null;peer=null;status('Connecting…');if(local)local.postMessage({type:'sync'});if(!window.Peer){status('PeerJS unavailable','#fb923c','Check internet/CDN access.');return;}peer=new Peer(undefined,{debug:1});deadline=setTimeout(()=>reconnectLater(g,'Connection timed out — host may be offline or the mobile network may block WebRTC.'),13000);peer.on('open',()=>{if(g!==generation)return;conn=peer.connect(room,{reliable:true});conn.on('open',()=>{if(g!==generation)return;clearTimeout(deadline);clearTimeout(retry);attempt=0;status('Connected ✓','#34d399');conn.send({type:'sync'});});conn.on('data',receive);conn.on('close',()=>reconnectLater(g,'Data channel closed.'));conn.on('error',e=>reconnectLater(g,e.type||'Data channel error.'));});peer.on('error',e=>reconnectLater(g,e.type||'PeerJS error'));peer.on('disconnected',()=>reconnectLater(g,'Signaling disconnected.'));}
+if(room&&'BroadcastChannel'in window){local=new BroadcastChannel(room);local.onmessage=e=>{if(e.data?.type==='state'){localReady=true;receive(e.data);if(!conn?.open)status('Local tab ✓','#34d399');}};local.postMessage({type:'sync'});}
+function button(t,m){const b=document.createElement('button');b.textContent=t;b.onclick=()=>send(m);return b}
+function label(t){const el=document.createElement('div');el.className='label';el.textContent=t;specific.append(el)}
+function group(list){const row=document.createElement('div');row.className='row';list.forEach(x=>row.append(button(x[0],x[1])));specific.append(row)}
+function range(min,max,step,value,type,key){const r=document.createElement('input');r.type='range';r.min=min;r.max=max;r.step=step;r.value=value;r.oninput=()=>send({type,[key]:+r.value});specific.append(r)}
+function render(){const key=JSON.stringify([state.index,state.total,state.targets,state.maxReveal]);if(key!==renderKey){renderKey=key;specific.replaceChildren();if(state.hasCurtain){label('LANDSAT · JULY 2000 / 2022');range(0,100,1,state.curtain,'curtain','val');group([['2000',{type:'curtain',val:100}],['Compare',{type:'curtain',val:50}],['2022',{type:'curtain',val:0}]])}if(state.hasMead){label('LAKE MEAD ELEVATION (FT)');range(895,1100,5,state.elev,'mead','elev');const r=document.createElement('div');r.id='elev-value';specific.append(r)}if(state.hasPc){label('463 → 14 → 9 → 4');group(['463','14','Trap!','9','4'].map((x,i)=>[x,{type:'pc',phase:i}]))}if(state.hasSow){label('500 SOW · ANIMATION');group([['Replay',{type:'sowReplay'}],['Pause',{type:'sowPause'}],['Play',{type:'sowPlay'}]]);group([['Slow',{type:'sowSpeed',value:.5}],['Normal',{type:'sowSpeed',value:1}],['Fast',{type:'sowSpeed',value:2}]])}if(state.maxReveal){label('PROGRESSIVE REVEAL');group([['Reveal next',{type:'reveal'}],['Show all',{type:'revealAll'}]]);const d=document.createElement('div');d.id='reveal-value';d.className='note';specific.append(d)}if(state.targets?.length){label('INSPECT / FOCUS');const grid=document.createElement('div');grid.className='grid';state.targets.forEach(t=>grid.append(button(t.label,{type:'focus',id:t.id})));specific.append(grid)}}
+const e=document.getElementById('elev-value');if(e)e.textContent=state.elev+' ft';const rv=document.getElementById('reveal-value');if(rv)rv.textContent=`${state.reveal}/${state.maxReveal}`;document.getElementById('map-btn').textContent=state.map?'Close map':'Map focus';document.getElementById('map-preview').classList.toggle('open',!!state.map);document.getElementById('laser-btn').classList.toggle('selected',state.mode==='laser');document.getElementById('lens-btn').classList.toggle('selected',state.mode==='magnifier');document.getElementById('hover-btn').classList.toggle('selected',!!state.hoverEnabled);}
+function toggleMap(){send({type:'map',open:!state.map})}function station(id){send({type:'station',id})}
+const pad=document.getElementById('laser-pad');let last=0;function pointer(e,active){if(!active){send({type:'laser',active:false});return;}const now=performance.now();if(now-last<25&&e.type==='pointermove')return;last=now;const r=pad.getBoundingClientRect();send({type:'laser',active:true,x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))})}pad.addEventListener('pointerdown',e=>{pad.setPointerCapture(e.pointerId);pointer(e,true)});pad.addEventListener('pointermove',e=>{if(pad.hasPointerCapture(e.pointerId))pointer(e,true)});['pointerup','pointercancel','lostpointercapture'].forEach(n=>pad.addEventListener(n,e=>pointer(e,false)));connect();
+</script></body></html>

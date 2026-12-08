@@ -1,0 +1,9 @@
+Keep the supplied two-slide script. Suggested precise replacements:
+- “They think the river is easy to predict” -> “They generate candidate policies under narrower, historically based flow assumptions, before stress-testing them under deep uncertainty.”
+- “No part of the future is forgotten” -> “Latin hypercube sampling improves coverage of the selected uncertainty ranges.” The dots are illustrative, not the original CRSS dataset.
+- “Every future has the same weight. There are no probabilities” -> “They evaluate the sampled futures without claiming that their frequencies are real-world probabilities.”
+- “CMIP-6 models are better; they show more warming and more extreme years” -> “CMIP6 would provide an updated set of climate projections and could change the range of future conditions.”
+- “This is called dead pool” -> “Both sides want to avoid critical reservoir elevations.” The 3,490 ft / 1,000 ft metrics are not identical to physical dead-pool elevations.
+- “Hydropower only checks Powell” -> “Reservoir elevation is an indirect proxy; no dedicated electricity-generation or revenue objective is reported.”
+- “Mexico's cuts are hidden inside the Lower Basin cuts” -> “There is no separately reported Mexico-specific shortage objective in Table 1.”
+- “12 different groups” -> “12 actor-sector combinations, including environmental-flow measures used as a proxy for tribal interests.”

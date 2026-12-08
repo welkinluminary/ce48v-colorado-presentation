@@ -149,52 +149,21 @@ window.Interactives = (function () {
   }
 
   // --- 4. 500 cLHS SOW ANİMASYONU (500'E ULAŞINCA SABİT KALIR, BAŞA SARMAZ) ---
-  let sowPlayed = false, sowTimer = null;
-  const sowPoints = Array.from({ length: 500 }, (_, i) => {
-    const x = (i + Math.random()) / 500;
-    const y = Math.random();
-    const elev = Math.random();
-    return { x, y, elev };
-  }).sort(() => Math.random() - 0.5);
-
-  function playSowAnimation() {
-    const canvas = document.getElementById('sow-canvas');
-    if (!canvas) return;
-    if (sowTimer) cancelAnimationFrame(sowTimer);
-    const ctx = canvas.getContext('2d');
-    const W = canvas.width, H = canvas.height, pad = 34;
-    let count = 0;
-
-    function drawAxes() {
-      ctx.clearRect(0, 0, W, H);
-      ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.lineWidth = 1;
-      for (let g = 0; g <= 5; g++) {
-        const gx = pad + ((W - pad * 2) / 5) * g;
-        const gy = pad + ((H - pad * 2) / 5) * g;
-        ctx.beginPath(); ctx.moveTo(gx, pad); ctx.lineTo(gx, H - pad); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(pad, gy); ctx.lineTo(W - pad, gy); ctx.stroke();
-      }
-      ctx.fillStyle = '#94A3B8'; ctx.font = '11px "JetBrains Mono", monospace';
-      ctx.fillText('drier', pad, H - 12); ctx.fillText('wetter', W - pad - 42, H - 12);
-      ctx.fillText('6.0 MAF', 4, pad + 6); ctx.fillText('4.2 MAF', 4, H - pad);
-    }
-
-    drawAxes();
-    function step() {
-      const batch = 12;
-      for (let k = 0; k < batch && count < 500; k++, count++) {
-        const p = sowPoints[count];
-        const px = pad + p.x * (W - pad * 2);
-        const py = H - pad - p.y * (H - pad * 2);
-        ctx.fillStyle = p.elev < 0.33 ? '#F97316' : (p.elev < 0.66 ? '#FACC15' : '#22D3EE');
-        ctx.beginPath(); ctx.arc(px, py, 3.1, 0, Math.PI * 2); ctx.fill();
-      }
-      document.getElementById('sow-counter').textContent = `${count} / 500 SOWs`;
-      if (count < 500) sowTimer = requestAnimationFrame(step);
-    }
-    sowPlayed = true;
-    step();
-  }
+  let sowPlayed=false,sowTimer=null,sowPaused=false,sowSpeed=1,sowCount=0,sowLast=0,sowCredit=0;
+  // Stratified schematic points, NOT the article's actual conditioned sample.
+  function permutation(n,seed){let a=Array.from({length:n},(_,i)=>i),v=seed;for(let i=n-1;i>0;i--){v=(1664525*v+1013904223)>>>0;const j=v%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+  const perm=permutation(500,47), colors=permutation(500,129), order=permutation(500,813);
+  const sowPoints=order.map(i=>({x:(i+.5)/500,y:(perm[i]+.5)/500,elev:(colors[i]+.5)/500}));
+  function drawSow(){const canvas=document.getElementById('sow-canvas');if(!canvas)return;const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height,pad=44;
+    ctx.clearRect(0,0,W,H);ctx.strokeStyle='rgba(148,163,184,0.22)';ctx.lineWidth=1;
+    for(let g=0;g<=5;g++){const gx=pad+(W-pad*2)*g/5,gy=pad+(H-pad*2)*g/5;ctx.beginPath();ctx.moveTo(gx,pad);ctx.lineTo(gx,H-pad);ctx.stroke();ctx.beginPath();ctx.moveTo(pad,gy);ctx.lineTo(W-pad,gy);ctx.stroke();}
+    ctx.fillStyle='#94A3B8';ctx.font='11px monospace';ctx.fillText('drier',pad,H-12);ctx.fillText('wetter',W-pad-42,H-12);ctx.fillText('6.0 MAF',1,pad+6);ctx.fillText('4.2 MAF',1,H-pad);
+    for(let k=0;k<sowCount;k++){const p=sowPoints[k];ctx.fillStyle=p.elev<.33?'#F97316':p.elev<.66?'#FACC15':'#22D3EE';ctx.beginPath();ctx.arc(pad+p.x*(W-pad*2),H-pad-p.y*(H-pad*2),2.9,0,Math.PI*2);ctx.fill();}document.getElementById('sow-counter').textContent=`${sowCount} / 500 SOWs`;}
+  function sowStep(t){if(sowPaused)return;const dt=sowLast?Math.min(t-sowLast,100):0;sowLast=t;sowCredit+=dt*.045*sowSpeed;const n=Math.floor(sowCredit);sowCredit-=n;sowCount=Math.min(500,sowCount+n);drawSow();if(sowCount<500)sowTimer=requestAnimationFrame(sowStep);else sowTimer=null;}
+  function playSowAnimation(){if(sowTimer)cancelAnimationFrame(sowTimer);sowCount=0;sowLast=0;sowCredit=0;sowPaused=false;sowPlayed=true;drawSow();sowTimer=requestAnimationFrame(sowStep);}
+  function pauseSow(){sowPaused=true;if(sowTimer)cancelAnimationFrame(sowTimer);sowTimer=null;}
+  function resumeSow(){if(sowCount>=500||!sowPaused)return;sowPaused=false;sowLast=0;sowTimer=requestAnimationFrame(sowStep);}
+  function setSowSpeed(v){sowSpeed=Math.max(.25,Math.min(3,Number(v)||1));}
 
   function initAll() {
     generatePcData();
@@ -216,6 +185,6 @@ window.Interactives = (function () {
     setMeadElevation,
     setPcPhase,
     playSowOnce: () => { if (!sowPlayed) playSowAnimation(); },
-    replaySow: playSowAnimation
+    replaySow: playSowAnimation, pauseSow, resumeSow, setSowSpeed
   };
 })();

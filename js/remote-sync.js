@@ -1,55 +1,14 @@
-/* TELEFON KUMANDASI & SANAL LAZER KÖPRÜSÜ (PeerJS WebRTC) */
-window.RemoteSync = (function () {
-  let conn = null;
-
-  function initHost() {
-    const code = 'CRB' + Math.floor(1000 + Math.random() * 9000);
-    const label = document.getElementById('room-code-label');
-    const status = document.getElementById('remote-status');
-    const qrBox = document.getElementById('qr-box');
-    if (label) label.textContent = code;
-
-    // QR Kodu oluştur (GitHub Pages'te telefon doğrudan açar)
-    const baseUrl = window.location.href.replace(/index\.html.*$/, '').replace(/\?.*$/, '');
-    const remoteUrl = `${baseUrl}${baseUrl.endsWith('/') ? '' : '/'}remote.html?room=${code}`;
-    if (qrBox && window.QRCode) {
-      qrBox.innerHTML = '';
-      new QRCode(qrBox, { text: remoteUrl, width: 76, height: 76 });
-    }
-
-    if (!window.Peer) return;
-    const peer = new Peer(code);
-    peer.on('open', () => { if (status) status.textContent = 'Waiting for phone'; });
-    peer.on('connection', c => {
-      conn = c;
-      if (status) { status.textContent = 'Connected ✓'; status.style.color = '#10B981'; }
-      conn.on('data', handleCommand);
-      conn.on('close', () => { if (status) { status.textContent = 'Disconnected'; status.style.color = '#F97316'; } });
-    });
-  }
-
-  function handleCommand(msg) {
-    if (!msg || !msg.type) return;
-    if (msg.type === 'nav')       msg.dir > 0 ? window.Deck.next() : window.Deck.prev();
-    if (msg.type === 'peek')      window.Deck.togglePeek();
-    if (msg.type === 'mead')      window.Interactives.setMeadElevation(msg.elev);
-    if (msg.type === 'pc')        window.Interactives.setPcPhase(msg.phase);
-    if (msg.type === 'curtain')   window.Interactives.setCurtain(msg.val);
-    if (msg.type === 'sowReplay') window.Interactives.replaySow();
-    if (msg.type === 'laser') {
-      const dot = document.getElementById('laser-dot');
-      if (!dot) return;
-      dot.style.opacity = msg.active ? 1 : 0;
-      if (msg.active) {
-        dot.style.left = `${msg.x * 100}vw`;
-        dot.style.top  = `${msg.y * 100}vh`;
-      }
-    }
-  }
-
-  function sendState(index, meta) {
-    if (conn && conn.open) conn.send({ type: 'state', index, meta });
-  }
-
-  return { initHost, sendState };
+/* PeerJS host. Connected means the data channel has actually opened. */
+window.RemoteSync=(function(){
+ let peer=null,conn=null,room='',local=null;
+ const status=(s,color='#F97316')=>{const e=document.getElementById('remote-status');if(e){e.textContent=s;e.style.color=color}};
+ function sendState(state){if(conn?.open)try{conn.send(state)}catch(e){status('Send failed')};if(local)try{local.postMessage(state)}catch(e){}}
+ function handleCommand(m){if(!m||!m.type)return;const D=window.Deck,I=window.Interactives;switch(m.type){case 'sync':D.broadcast();break;case 'nav':m.dir>0?D.next():D.prev();break;case 'map':D.setMap(m.open);break;case 'station':D.focusStation(m.id);break;case 'mead':I.setMeadElevation(m.elev);D.broadcast();break;case 'pc':I.setPcPhase(m.phase);D.broadcast();break;case 'curtain':I.setCurtain(m.val);D.broadcast();break;case 'sowReplay':I.replaySow();break;case 'sowPause':I.pauseSow();break;case 'sowPlay':I.resumeSow();break;case 'sowSpeed':I.setSowSpeed(m.value);break;case 'laser':D.pointer(m);break;case 'focus':D.focusById(m.id);break;case 'close':D.closeFocus();break;case 'mode':D.setMode(m.mode);break;case 'hover':D.setHover(m.enabled);break;case 'focusHovered':D.focusHovered();break;case 'reveal':D.nextReveal();break;case 'revealAll':D.revealAll();break;}}
+ function initHost(){const suffix=Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>x.toString(16).padStart(2,'0')).join('');room='CRB'+suffix;document.getElementById('room-code-label').textContent=room;
+ const url=new URL('remote.html',location.href);url.searchParams.set('room',room);const box=document.getElementById('qr-box');if(window.QRCode){box.innerHTML='';new QRCode(box,{text:url.href,width:76,height:76})}else box.textContent='QR unavailable';const link=document.createElement('a');link.href=url.href;link.target='_blank';link.rel='noopener';link.className='hud-btn';link.textContent='Open remote';document.querySelector('.qr-panel>div:last-child').append(link);
+ if('BroadcastChannel' in window){local=new BroadcastChannel(room);local.onmessage=e=>{if(e.data?.type!=='state')handleCommand(e.data)}}
+ if(!window.Peer){status('PeerJS unavailable — check internet');return}
+ peer=new Peer(room,{debug:1});peer.on('open',()=>status('Waiting for phone','#22D3EE'));peer.on('connection',c=>{if(conn&&conn!==c)conn.close();conn=c;status('Opening data channel…');c.on('open',()=>{if(conn!==c)return;status('Connected ✓','#10B981');window.Deck.broadcast()});c.on('data',handleCommand);c.on('close',()=>{if(conn===c){conn=null;window.Deck.pointer({active:false});status('Phone disconnected — reconnect')}});c.on('error',()=>{if(conn===c)status('Data channel error')});});peer.on('disconnected',()=>{status('Signaling disconnected — reconnecting');if(!peer.destroyed)try{peer.reconnect()}catch(e){}});peer.on('error',e=>status('Peer error: '+(e.type||'unknown')));
+ }
+ return {initHost,sendState};
 })();
