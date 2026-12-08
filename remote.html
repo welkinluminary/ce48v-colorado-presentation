@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>CE 48V Phone Remote</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #09141F; color: #F8FAFC; font-family: system-ui, sans-serif; padding: 14px; display: flex; flex-direction: column; gap: 12px; height: 100dvh; }
+    .top { display: flex; justify-content: space-between; align-items: center; background: #102133; padding: 10px 14px; border-radius: 12px; font-size: 13px; }
+    .big-nav { display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; }
+    button { border: none; border-radius: 14px; font-weight: 700; cursor: pointer; font-size: 16px; }
+    .btn-prev { background: #1E293B; color: #CBD5E1; padding: 22px; }
+    .btn-next { background: #22D3EE; color: #09141F; padding: 22px; font-size: 20px; }
+    .panel { background: #102133; border: 1px solid rgba(148,163,184,0.22); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .lbl { font-size: 11px; color: #22D3EE; font-family: monospace; text-transform: uppercase; display: flex; justify-content: space-between; }
+    input[type="range"] { width: 100%; accent-color: #22D3EE; height: 26px; }
+    .mini-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .mini-btn { background: #1E293B; color: #E2E8F0; padding: 9px 4px; font-size: 12px; border-radius: 8px; }
+    #laser-pad {
+      flex: 1; min-height: 120px; background: radial-gradient(circle, #172A40, #0B1622);
+      border: 2px dashed rgba(239,68,68,0.55); border-radius: 16px;
+      display: flex; align-items: center; justify-content: center; color: #FCA5A5; font-size: 13px; touch-action: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <span id="slide-info">Slide 01 / 15</span>
+    <span id="conn-badge" style="color:#F97316; font-family:monospace;">Connecting...</span>
+  </div>
+
+  <div class="big-nav">
+    <button class="btn-prev" onclick="send({type:'nav', dir:-1})">← GERİ</button>
+    <button class="btn-next" onclick="send({type:'nav', dir:1})">İLERİ →</button>
+  </div>
+
+  <div class="panel">
+    <div class="lbl"><span>Lake Mead Elevation (Slide 5)</span><span id="elev-read">1045 ft</span></div>
+    <input type="range" min="895" max="1100" step="5" value="1045" oninput="document.getElementById('elev-read').textContent=this.value+' ft'; send({type:'mead', elev:Number(this.value)})" />
+    <div class="lbl" style="margin-top:4px;"><span>463 → 4 Filtering (Slide 7)</span></div>
+    <div class="mini-row">
+      <button class="mini-btn" onclick="send({type:'pc', phase:0})">463</button>
+      <button class="mini-btn" onclick="send({type:'pc', phase:1})">14</button>
+      <button class="mini-btn" style="background:#7F1D1D" onclick="send({type:'pc', phase:2})">Trap!</button>
+      <button class="mini-btn" onclick="send({type:'pc', phase:3})">9</button>
+      <button class="mini-btn" style="background:#065F46" onclick="send({type:'pc', phase:4})">4</button>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px;">
+      <button class="mini-btn" onclick="send({type:'peek'})">🗺️ Harita Odak</button>
+      <button class="mini-btn" onclick="send({type:'sowReplay'})">↻ 500 SOW Tekrar</button>
+    </div>
+  </div>
+
+  <div id="laser-pad">🔴 Parmağını burada gezdir = Ekranda Sanal Lazer</div>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script>
+    const room = new URLSearchParams(location.search).get('room');
+    const badge = document.getElementById('conn-badge');
+    let conn = null;
+
+    function send(data) { if (conn && conn.open) conn.send(data); }
+
+    if (room) {
+      const peer = new Peer();
+      peer.on('open', () => {
+        conn = peer.connect(room);
+        conn.on('open', () => { badge.textContent = 'Connected ✓'; badge.style.color = '#10B981'; });
+        conn.on('data', m => {
+          if (m.type === 'state') document.getElementById('slide-info').textContent = `${m.index + 1}/15 · ${m.meta.q} (${m.meta.speaker})`;
+        });
+      });
+    } else {
+      badge.textContent = 'QR ile açın';
+    }
+
+    const pad = document.getElementById('laser-pad');
+    function sendLaser(e, active) {
+      if (!active) { send({ type: 'laser', active: false }); return; }
+      const t = e.touches ? e.touches[0] : e;
+      const r = pad.getBoundingClientRect();
+      const x = Math.max(0, Math.min(1, (t.clientX - r.left) / r.width));
+      const y = Math.max(0, Math.min(1, (t.clientY - r.top) / r.height));
+      send({ type: 'laser', active: true, x, y });
+    }
+    pad.addEventListener('touchstart', e => { e.preventDefault(); sendLaser(e, true); });
+    pad.addEventListener('touchmove',  e => { e.preventDefault(); sendLaser(e, true); });
+    pad.addEventListener('touchend',   () => sendLaser(null, false));
+  </script>
+</body>
+</html>

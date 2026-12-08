@@ -1,0 +1,278 @@
+:root {
+  --bg-deep: #09141F;
+  --bg-glass: rgba(11, 25, 40, 0.80);
+  --border-glass: rgba(148, 163, 184, 0.24);
+  --water: #22D3EE;
+  --water-soft: rgba(34, 211, 238, 0.16);
+  --canyon: #F97316;
+  --danger: #EF4444;
+  --emerald: #10B981;
+  --purple: #A855F7;
+  --text-main: #F8FAFC;
+  --text-muted: #94A3B8;
+  --font-head: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: var(--bg-deep); color: var(--text-main);
+  font-family: var(--font-body); -webkit-font-smoothing: antialiased;
+}
+.mono { font-family: var(--font-mono); }
+
+/* ---------- PREZİ ZOOM HARİTA & AKAN NEHİR ---------- */
+#map-stage { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #071019; }
+#map-camera {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform;
+}
+.map-inner { position: relative; height: 100vh; width: 100vh; min-width: 66vw; }
+#map-img {
+  width: 100%; height: 100%; object-fit: cover;
+  filter: saturate(0.95) contrast(1.06) brightness(0.84);
+  user-select: none; pointer-events: none;
+}
+#river-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.river-glow  { fill: none; stroke: rgba(34,211,238,0.35); stroke-width: 11; stroke-linecap: round; filter: blur(3px); }
+.river-flow  { fill: none; stroke: #38BDF8; stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: 18 14; animation: riverFlow 2.2s linear infinite; }
+.river-spark { fill: none; stroke: #E0F2FE; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 5 35; animation: riverFlow 1.4s linear infinite; }
+@keyframes riverFlow { from { stroke-dashoffset: 80; } to { stroke-dashoffset: 0; } }
+
+.map-pin {
+  position: absolute; transform: translate(-50%, -50%);
+  display: flex; align-items: center; gap: 7px; pointer-events: none;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+.map-pin .pin-dot {
+  width: 11px; height: 11px; border-radius: 50%;
+  background: var(--pin-color, var(--water));
+  box-shadow: 0 0 12px var(--pin-color, var(--water)); position: relative;
+}
+.map-pin .pin-dot::after {
+  content: ''; position: absolute; inset: -6px; border-radius: 50%;
+  border: 2px solid var(--pin-color, var(--water)); animation: pinPulse 1.8s ease-out infinite;
+}
+.map-pin.is-focus .pin-dot { transform: scale(1.35); }
+.map-pin .pin-label {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  padding: 3px 8px; border-radius: 999px; background: rgba(9,20,31,0.88);
+  color: #fff; border: 1px solid rgba(255,255,255,0.22); white-space: nowrap;
+}
+@keyframes pinPulse { 0% { transform: scale(0.7); opacity: 0.95; } 100% { transform: scale(2.4); opacity: 0; } }
+
+#map-dimmer {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(circle at 70% 50%, rgba(9,20,31,0.35), rgba(9,20,31,0.92));
+  transition: opacity 0.7s ease;
+}
+body.map-peek #slides-container, body.map-peek #map-dimmer { opacity: 0.04; pointer-events: none; }
+
+/* ---------- SLAYT KONTEYNERİ ---------- */
+#slides-container { position: fixed; inset: 0; z-index: 2; transition: opacity 0.4s ease; }
+.slide {
+  position: absolute; inset: 0; padding: 26px 46px 68px 46px;
+  display: flex; flex-direction: column; justify-content: center;
+  opacity: 0; pointer-events: none; transform: scale(0.97) translateY(14px);
+  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.slide.active { opacity: 1; pointer-events: auto; transform: scale(1) translateY(0); }
+
+/* ---------- SLAYT 1: SOLDAN ŞEFFAFLAŞAN KAPAK ---------- */
+.slide-cover { padding: 0; justify-content: stretch; }
+.cover-scrim {
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, #09141F 0%, #09141F 34%, rgba(9,20,31,0.84) 50%, rgba(9,20,31,0.22) 72%, rgba(9,20,31,0.05) 100%);
+  display: grid; grid-template-columns: 1.05fr 0.95fr;
+  padding: 42px 54px 74px 54px; align-items: center;
+}
+.cover-left { max-width: 640px; display: flex; flex-direction: column; gap: 16px; }
+.cover-right { height: 100%; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; padding: 10px 0; }
+.location-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(9,20,31,0.80); backdrop-filter: blur(10px);
+  border: 1px solid rgba(34,211,238,0.45); padding: 8px 16px; border-radius: 999px;
+  font-family: var(--font-mono); font-size: 13px; color: var(--water);
+}
+.cover-photo-card {
+  width: 310px; border-radius: 16px; overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.22); background: rgba(9,20,31,0.88);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+}
+.cover-photo-card img { width: 100%; height: 160px; object-fit: cover; display: block; }
+.cover-photo-card .cap { padding: 8px 12px; font-size: 12px; color: var(--text-muted); }
+
+.qr-panel {
+  display: flex; align-items: center; gap: 14px;
+  background: rgba(15,31,48,0.88); border: 1px solid rgba(34,211,238,0.35);
+  border-radius: 14px; padding: 10px 14px; width: fit-content;
+}
+#qr-box { background: #fff; padding: 6px; border-radius: 8px; width: 88px; height: 88px; display: flex; align-items: center; justify-content: center; }
+#qr-box img, #qr-box canvas { width: 76px !important; height: 76px !important; }
+
+/* ---------- TİPOGRAFİ & BUZLU CAM KARTLAR ---------- */
+.eyebrow {
+  font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--water); display: flex; align-items: center; gap: 10px;
+}
+.tag-pill { background: var(--water-soft); border: 1px solid rgba(34,211,238,0.35); padding: 2px 10px; border-radius: 999px; color: var(--water); }
+h1 { font-family: var(--font-head); font-size: clamp(32px, 3.6vw, 52px); line-height: 1.08; font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-family: var(--font-head); font-size: clamp(23px, 2.4vw, 35px); line-height: 1.15; font-weight: 700; margin: 6px 0 14px 0; }
+h3 { font-family: var(--font-head); font-size: 16.5px; font-weight: 600; margin-bottom: 6px; }
+.lead { font-size: clamp(13.5px, 1.15vw, 16px); color: #CBD5E1; line-height: 1.48; }
+
+.glass {
+  background: var(--bg-glass); backdrop-filter: blur(14px);
+  border: 1px solid var(--border-glass); border-radius: 16px;
+  padding: 16px 18px; box-shadow: 0 12px 35px rgba(0,0,0,0.35);
+}
+.glass-accent-water   { border-left: 4px solid var(--water); }
+.glass-accent-canyon  { border-left: 4px solid var(--canyon); }
+.glass-accent-danger  { border-left: 4px solid var(--danger); }
+.glass-accent-emerald { border-left: 4px solid var(--emerald); }
+
+.grid-2      { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+.grid-2-wide { display: grid; grid-template-columns: 0.88fr 1.12fr; gap: 18px; align-items: stretch; }
+.grid-3      { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-4      { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+.kpi-val { font-family: var(--font-head); font-size: clamp(24px, 2.4vw, 36px); font-weight: 700; color: var(--water); line-height: 1.05; }
+.kpi-val.canyon  { color: var(--canyon); }
+.kpi-val.danger  { color: var(--danger); }
+.kpi-lbl { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+.course-strip {
+  margin-top: 12px; padding: 9px 14px; border-radius: 10px;
+  background: rgba(34,211,238,0.09); border: 1px solid rgba(34,211,238,0.28);
+  font-size: 13px; color: #E2E8F0; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+}
+.course-strip strong { color: var(--water); font-family: var(--font-mono); font-size: 12px; }
+
+/* ---------- PAPER BÜYÜTEÇ & BAĞLANTI ÇİZGİSİ ---------- */
+.paper-callout-layout { display: grid; grid-template-columns: 0.78fr 62px 1.22fr; align-items: center; }
+.paper-frame {
+  position: relative; background: #fff; border-radius: 12px; padding: 8px;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.5); cursor: zoom-in; overflow: hidden;
+  transition: transform 0.25s ease;
+}
+.paper-frame:hover { transform: translateY(-2px); }
+.paper-frame img { width: 100%; max-height: 52vh; object-fit: contain; display: block; border-radius: 6px; }
+.paper-frame .zoom-hint {
+  position: absolute; bottom: 10px; right: 10px; background: rgba(9,20,31,0.88);
+  color: var(--water); font-family: var(--font-mono); font-size: 11px; padding: 4px 9px; border-radius: 6px;
+}
+.focus-box {
+  position: absolute; border: 2.5px solid var(--canyon); border-radius: 8px;
+  box-shadow: 0 0 18px rgba(249,115,22,0.55); pointer-events: none;
+  animation: focusGlow 1.8s ease-in-out infinite alternate;
+}
+@keyframes focusGlow { from { opacity: 0.65; } to { opacity: 1; } }
+.callout-connector { width: 62px; height: 110px; overflow: visible; }
+.callout-line { fill: none; stroke: var(--water); stroke-width: 2.5; stroke-dasharray: 6 5; animation: riverFlow 1.6s linear infinite; }
+
+/* ---------- İNTERAKTİF 1: NASA 2000–2022 PERDE ---------- */
+.curtain-wrap { position: relative; width: 100%; height: 42vh; border-radius: 14px; overflow: hidden; border: 1px solid var(--border-glass); user-select: none; }
+.curtain-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#curtain-after { clip-path: inset(0 0 0 50%); }
+#curtain-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; background: var(--water); box-shadow: 0 0 14px var(--water); pointer-events: none; }
+.curtain-badge { position: absolute; top: 12px; padding: 5px 12px; border-radius: 999px; font-family: var(--font-mono); font-size: 12px; font-weight: 700; background: rgba(9,20,31,0.84); border: 1px solid rgba(255,255,255,0.2); }
+.curtain-badge.left { left: 12px; color: var(--water); }
+.curtain-badge.right { right: 12px; color: var(--canyon); }
+.curtain-slider { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; z-index: 4; }
+
+/* ---------- İNTERAKTİF 2: LAKE MEAD SU SEVİYESİ SİMÜLATÖRÜ ---------- */
+.sim-grid { display: grid; grid-template-columns: 145px 1fr; gap: 16px; align-items: stretch; }
+.tank-wrap {
+  position: relative; height: 285px; border-radius: 12px;
+  background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+  border: 2px solid rgba(148,163,184,0.35); overflow: hidden;
+}
+.tank-water {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 73%;
+  background: linear-gradient(180deg, #38BDF8 0%, #0284C7 55%, #0C4A6E 100%);
+  transition: height 0.2s ease;
+}
+.tank-water::before { content: ''; position: absolute; top: -5px; left: 0; right: 0; height: 10px; background: rgba(224,242,254,0.55); border-radius: 50%; }
+.tank-threshold {
+  position: absolute; left: 0; right: 0; border-top: 2px dashed var(--danger);
+  font-family: var(--font-mono); font-size: 10px; color: #FCA5A5;
+  padding: 2px 6px; background: rgba(239,68,68,0.12); z-index: 2;
+}
+.policy-row { background: rgba(15,23,42,0.75); border: 1px solid var(--border-glass); border-radius: 10px; padding: 9px 12px; margin-bottom: 8px; }
+.policy-row-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+.policy-bar-bg { height: 10px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+.policy-bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+input[type="range"].styled-range { width: 100%; accent-color: var(--water); cursor: pointer; }
+
+/* ---------- İNTERAKTİF 3 & 4: CANVAS GRAFİKLER ---------- */
+.btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.phase-btn {
+  background: rgba(30,41,59,0.88); color: #CBD5E1; border: 1px solid var(--border-glass);
+  border-radius: 8px; padding: 6px 10px; font-family: var(--font-mono); font-size: 11.5px; cursor: pointer; transition: 0.2s;
+}
+.phase-btn:hover { border-color: var(--water); color: #fff; }
+.phase-btn.active { background: var(--water); color: #09141F; font-weight: 700; border-color: var(--water); }
+.phase-btn.danger-btn.active { background: var(--danger); color: #fff; border-color: var(--danger); }
+.chart-box { background: rgba(7,16,25,0.90); border: 1px solid var(--border-glass); border-radius: 12px; padding: 8px; }
+.chart-box canvas { width: 100%; display: block; }
+
+/* ---------- LİSTELER, TABLOLAR, KAPANIŞ ---------- */
+.clean-list { list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; color: #E2E8F0; }
+.clean-list li { display: flex; gap: 8px; align-items: flex-start; line-height: 1.4; }
+.clean-list li::before { content: '▸'; color: var(--water); font-weight: 700; flex-shrink: 0; }
+.clean-list.danger li::before { color: var(--danger); }
+.clean-list.emerald li::before { color: var(--emerald); }
+
+.mini-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.mini-table th, .mini-table td { padding: 7px 10px; text-align: left; border-bottom: 1px solid rgba(148,163,184,0.16); }
+.mini-table th { font-family: var(--font-mono); font-size: 11px; color: var(--water); text-transform: uppercase; }
+.badge-yes { background: rgba(16,185,129,0.2); color: #6EE7B7; padding: 2px 8px; border-radius: 6px; font-family: var(--font-mono); font-size: 11px; }
+.badge-mid { background: rgba(249,115,22,0.2); color: #FDBA74; padding: 2px 8px; border-radius: 6px; font-family: var(--font-mono); font-size: 11px; }
+.badge-no  { background: rgba(239,68,68,0.22); color: #FCA5A5; padding: 2px 8px; border-radius: 6px; font-family: var(--font-mono); font-size: 11px; }
+
+.closing-hero { position: relative; border-radius: 20px; overflow: hidden; border: 1px solid rgba(34,211,238,0.4); height: 74vh; display: flex; align-items: flex-end; }
+.closing-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.45); }
+.closing-overlay { position: relative; z-index: 2; width: 100%; padding: 34px 40px; background: linear-gradient(transparent, rgba(9,20,31,0.96) 52%); }
+
+/* ---------- ALT BAR, LAZER VE BÜYÜTEÇ MODAL ---------- */
+#hud-bar {
+  position: fixed; left: 24px; right: 24px; bottom: 14px; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(9,20,31,0.88); backdrop-filter: blur(12px);
+  border: 1px solid var(--border-glass); border-radius: 999px; padding: 6px 14px; font-size: 12px;
+}
+.hud-group { display: flex; align-items: center; gap: 10px; }
+.hud-btn {
+  background: rgba(255,255,255,0.07); color: #E2E8F0; border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 999px; padding: 5px 12px; font-family: var(--font-mono); font-size: 11px; cursor: pointer; transition: 0.2s;
+}
+.hud-btn:hover { background: var(--water); color: #09141F; }
+#progress-track { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,0.08); z-index: 25; }
+#progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--water), var(--canyon)); transition: width 0.35s ease; }
+
+#laser-dot {
+  position: fixed; width: 22px; height: 22px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #EF4444 45%, rgba(239,68,68,0) 75%);
+  box-shadow: 0 0 22px 6px rgba(239,68,68,0.85);
+  transform: translate(-50%, -50%); pointer-events: none; z-index: 999; opacity: 0; transition: opacity 0.15s ease;
+}
+
+#lightbox {
+  position: fixed; inset: 0; z-index: 100; background: rgba(5,11,18,0.94);
+  backdrop-filter: blur(10px); display: none; flex-direction: column; padding: 20px 30px;
+}
+#lightbox.open { display: flex; }
+.lightbox-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.lightbox-stage {
+  flex: 1; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border-glass); border-radius: 12px; background: #0B1520; cursor: crosshair;
+}
+#lightbox-img { max-width: 90%; max-height: 82vh; object-fit: contain; background: #fff; border-radius: 8px; }
+#loupe {
+  position: fixed; width: 180px; height: 180px; border-radius: 50%;
+  border: 3px solid var(--canyon); box-shadow: 0 0 25px rgba(0,0,0,0.75);
+  pointer-events: none; display: none; background-repeat: no-repeat; z-index: 120;
+}

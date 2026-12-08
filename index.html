@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CE 48V · Group 4 — Bonham et al. (2024) | Colorado River Basin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ARKA PLAN: PREZİ ZOOM HARİTASI + AKAN NEHİR -->
+  <div id="map-stage">
+    <div id="map-camera">
+      <div class="map-inner">
+        <img id="map-img" data-base="Colorado_River_basin_map" data-pref="png" alt="Colorado River Basin Map" />
+        <svg id="river-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+          <path class="river-glow"  d="M 885 110 C 780 175, 680 230, 585 285 C 535 320, 515 360, 505 385 C 495 415, 480 430, 472 440 C 445 480, 395 510, 345 505 C 315 502, 295 512, 285 520 C 282 595, 292 675, 282 750 C 276 805, 260 855, 250 885 C 242 908, 232 928, 225 945" />
+          <path class="river-flow"  d="M 885 110 C 780 175, 680 230, 585 285 C 535 320, 515 360, 505 385 C 495 415, 480 430, 472 440 C 445 480, 395 510, 345 505 C 315 502, 295 512, 285 520 C 282 595, 292 675, 282 750 C 276 805, 260 855, 250 885 C 242 908, 232 928, 225 945" />
+          <path class="river-spark" d="M 885 110 C 780 175, 680 230, 585 285 C 535 320, 515 360, 505 385 C 495 415, 480 430, 472 440 C 445 480, 395 510, 345 505 C 315 502, 295 512, 285 520 C 282 595, 292 675, 282 750 C 276 805, 260 855, 250 885 C 242 908, 232 928, 225 945" />
+        </svg>
+        <div id="markers-layer"></div>
+      </div>
+    </div>
+  </div>
+  <div id="map-dimmer"></div>
+
+  <!-- 15 SLAYTLIK ANA SAHNE -->
+  <main id="slides-container">
+
+    <!-- SLIDE 1: GİRİŞ KAPAĞI -->
+    <section class="slide slide-cover active" data-slide="0">
+      <div class="cover-scrim">
+        <div class="cover-left">
+          <div class="eyebrow"><span class="tag-pill">CE 48V · FINAL PROJECT</span><span>GROUP 4 · DOCUMENT ANALYSIS</span></div>
+          <h1>Interactive and Multimetric Robustness Tradeoffs in the Colorado River Basin</h1>
+          <p class="lead">
+            Bonham, Kasprzyk, Zagona &amp; Smith (2024) · <em>J. Water Resour. Plann. Manage.</em> 150(3)<br>
+            <strong style="color:var(--water)">When "robust" depends on the lens you look through.</strong>
+          </p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="hud-btn">Hazal (Q1–Q2)</span>
+            <span class="hud-btn" style="border-color:var(--water); color:var(--water);">Sema (Q3–Q4)</span>
+            <span class="hud-btn">Enes (Q5–Q6)</span>
+            <span class="hud-btn">Deniz Ada (Q7–Q10)</span>
+          </div>
+          <div class="qr-panel">
+            <div id="qr-box"></div>
+            <div>
+              <div class="mono" style="font-size:12px; color:var(--water); font-weight:700;">PHONE REMOTE &amp; LASER</div>
+              <div style="font-size:12px; color:var(--text-muted); margin:2px 0;">Scan on GitHub Pages to control slides &amp; sliders</div>
+              <div class="mono" style="font-size:11px;">Room: <strong id="room-code-label">...</strong> · <span id="remote-status" style="color:var(--canyon)">Ready</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="cover-right">
+          <div class="location-pill">● Colorado River Basin · 7 US States &amp; Mexico</div>
+          <div class="cover-photo-card">
+            <img data-base="image-1-1" data-pref="jpg" alt="Lake Mead Bathtub Ring" />
+            <div class="cap"><strong style="color:#fff;">Lake Mead "Bathtub Ring"</strong> · ~25% capacity above Hoover Dam</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: Q1a-b -->
+    <section class="slide" data-slide="1">
+      <div class="eyebrow"><span class="tag-pill">Q1a–b · HAZAL</span><span>CASE STUDY &amp; WATER CRISIS</span></div>
+      <h2>One River, Two Giant Buckets — Drained to ~25%</h2>
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div class="glass glass-accent-water"><div class="kpi-val">40 M</div><div class="kpi-lbl">People served across 7 US states + Mexico</div></div>
+        <div class="glass glass-accent-water"><div class="kpi-val">$1.4 T</div><div class="kpi-lbl">Annual economic impact sustained</div></div>
+        <div class="glass glass-accent-danger"><div class="kpi-val danger">~25%</div><div class="kpi-lbl">Current Mead &amp; Powell storage (full = 4× annual flow)</div></div>
+        <div class="glass glass-accent-canyon"><div class="kpi-val canyon">Dec 2025</div><div class="kpi-lbl">2007 Interim Guidelines expire → Post-2026 rules</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="glass" style="display:flex; gap:14px; align-items:center;">
+          <img data-base="Lake_Powell_-_Arizona" data-pref="jpg" style="width:165px; height:120px; object-fit:cover; border-radius:10px;" alt="Lake Powell" />
+          <div><h3>Upper Basin: Lake Powell</h3><p class="lead">Glen Canyon Dam. Critical power pool at <span class="mono" style="color:var(--canyon)">3,490 ft (P3490)</span>; compact delivery at Lees Ferry.</p></div>
+        </div>
+        <div class="glass" style="display:flex; gap:14px; align-items:center;">
+          <img data-base="image-1-1" data-pref="jpg" style="width:165px; height:120px; object-fit:cover; border-radius:10px;" alt="Lake Mead" />
+          <div><h3>Lower Basin: Lake Mead</h3><p class="lead">Hoover Dam. Critical level at <span class="mono" style="color:var(--danger)">1,000 ft (M1000)</span>. Risks: water supply, hydropower, ecology &amp; recreation.</p></div>
+        </div>
+      </div>
+      <div class="course-strip"><strong>CE 48V LINK:</strong><span>Lecture 1 (Cape Town Day Zero &amp; Hoover Dam): New concrete is not always the answer · Lecture 5 (Milly 2008): <em>"Stationarity is dead."</em></span></div>
+    </section>
+
+    <!-- SLIDE 3: Q1c-d (NASA 2000–2022 PERDE) -->
+    <section class="slide" data-slide="2">
+      <div class="eyebrow"><span class="tag-pill">Q1c–d · HAZAL</span><span>PLANNING VS. OPERATION &amp; DECISION PROBLEM</span></div>
+      <h2>22 Years of Drought: Redesigning Post-2026 Shortage Rules</h2>
+      <div class="grid-2-wide">
+        <div class="glass" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin:0;">Interactive Landsat Comparison</h3>
+            <span class="mono" style="font-size:11px; color:var(--water);">◄ Drag Curtain ►</span>
+          </div>
+          <div class="curtain-wrap">
+            <img data-base="image-5-1" data-pref="jpg" alt="Lake Mead July 2000" />
+            <img id="curtain-after" data-base="image-5-2" data-pref="jpg" alt="Lake Mead July 2022" />
+            <div id="curtain-line"></div>
+            <span class="curtain-badge left">JULY 2000</span>
+            <span class="curtain-badge right">JULY 2022</span>
+            <input id="curtain-range" class="curtain-slider" type="range" min="0" max="100" value="50" />
+          </div>
+          <div style="font-size:12px; color:var(--text-muted);">NASA Earth Observatory · Historic megadrought + stable demand broke 20th-century assumptions.</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="glass glass-accent-water">
+            <h3>Q1c · Operational or Planning?</h3>
+            <p class="lead">Primarily an <strong>operational problem</strong> (setting Lake Mead elevation cutback triggers on existing dams), embedded within <strong>long-term post-2026 policy planning</strong>.</p>
+          </div>
+          <div class="glass glass-accent-canyon">
+            <h3>Q1d · Core Engineering Decision Problem</h3>
+            <p class="lead">Under deep uncertainty, how can managers select Lake Mead shortage rules <strong>without locking into a single <em>a priori</em> robustness metric</strong> that conceals severe shortages?</p>
+          </div>
+          <div class="course-strip" style="margin-top:0;"><strong>PEER CONTRAST:</strong><span>Brown (2012) = Planning · Bertoni (G1) = Joint Sizing+Op · Bonham (G4) = Operational Policy</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: Q2a-d (XLRM) -->
+    <section class="slide" data-slide="3">
+      <div class="eyebrow"><span class="tag-pill">Q2a–d · HAZAL</span><span>RECONSTRUCTED XLRM FRAMEWORK</span></div>
+      <h2>Problem Framing: Uncertainties, Levers, Models &amp; 8 Metrics</h2>
+      <div class="grid-2">
+        <div class="glass glass-accent-canyon">
+          <h3>X · Uncertainties <span class="mono" style="font-size:12px; color:var(--canyon)">(500 cLHS SOWs)</span></h3>
+          <ul class="clean-list">
+            <li><strong>Lees Ferry streamflow:</strong> Historical + paleo tree-rings + CMIP-3</li>
+            <li><strong>Upper Basin demand:</strong> 4.2 – 6.0 MAF/yr (curtailments &amp; growth)</li>
+            <li><strong>Initial storage:</strong> Mead 1,000–1,185 ft (16–76%); Powell 3,450–3,675 ft (18–85%)</li>
+          </ul>
+        </div>
+        <div class="glass glass-accent-water">
+          <h3>L · Decision Levers <span class="mono" style="font-size:12px; color:var(--water)">(463 Policies)</span></h3>
+          <ul class="clean-list">
+            <li>Lake Mead shortage rules generated by <strong>Borg MOEA</strong></li>
+            <li>1 to 6 tiers per policy: trigger elevations (<span class="mono">T1e–T6e</span>) &amp; cutback volumes (<span class="mono">T1V–T6V</span>, KAF)</li>
+          </ul>
+        </div>
+        <div class="glass glass-accent-emerald">
+          <h3>R · Relationships <span class="mono" style="font-size:12px; color:var(--emerald)">(Lecture 1 Loop)</span></h3>
+          <ul class="clean-list emerald">
+            <li><strong>Simulate:</strong> CRSS (RiverWare hydro-policy model)</li>
+            <li><strong>Optimize:</strong> Borg MOEA → 463 nondominated rules</li>
+            <li><strong>Stress-test:</strong> R/Shiny CRB Robustness App (231,500 runs)</li>
+          </ul>
+        </div>
+        <div class="glass glass-accent-water">
+          <h3>M · 8 Minimized Metrics <span class="mono" style="font-size:12px; color:var(--water)">(Table 1 ≈ R-R-V)</span></h3>
+          <ul class="clean-list">
+            <li><strong>Upper Basin (3):</strong> <span class="mono">LF.Deficit</span> (%), <span class="mono">P.WYR</span> (MAF), <span class="mono">P3490</span> (% &lt; 3,490 ft)</li>
+            <li><strong>Lower Basin (5):</strong> <span class="mono">M1000</span>, <span class="mono">LB.Avg</span>, <span class="mono">LB.Freq</span> (≈1−Rel), <span class="mono">LB.Dur</span> (≈1/Res), <span class="mono">LB.Max</span> (≈Vuln)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="course-strip"><strong>CE 48V LINK:</strong><span>Lecture 2 &amp; Tutorial 2: Lower Basin metrics echo Hashimoto's R-R-V; P3490 &amp; M1000 act like Conowingo intake thresholds.</span></div>
+    </section>
+
+    <!-- SLIDE 5: Q2b (FIG 2 → LAKE MEAD SİMÜLATÖRÜ) -->
+    <section class="slide" data-slide="4">
+      <div class="eyebrow"><span class="tag-pill">Q2b · INTERACTIVE DEMO</span><span>DECISION LEVERS IN ACTION</span></div>
+      <h2>How Elevation Triggers Cut Deliveries: Live Lake Mead Simulator</h2>
+      <div class="paper-callout-layout">
+        <div class="paper-frame" data-zoom-base="image-7-1" data-zoom-title="Bonham et al. (2024) — Fig. 2: Lake Mead Decision Variables (T1e–T6e, T1V–T6V)">
+          <img data-base="image-7-1" data-pref="png" alt="Paper Fig 2" />
+          <div class="focus-box" style="top:18%; left:10%; width:82%; height:64%;"></div>
+          <span class="zoom-hint">🔍 Click to Magnify Fig. 2</span>
+        </div>
+        <svg class="callout-connector" viewBox="0 0 62 110">
+          <circle cx="4" cy="55" r="5" fill="#F97316"/>
+          <path class="callout-line" d="M 8 55 L 56 55" />
+          <polygon points="54,49 62,55 54,61" fill="#22D3EE"/>
+        </svg>
+        <div class="glass" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <span class="mono" style="font-size:11px; color:var(--text-muted);">LAKE MEAD POOL ELEVATION (Y-AXIS)</span>
+              <div style="display:flex; align-items:baseline; gap:10px;">
+                <span id="mead-elev-val" class="kpi-val">1,045 ft</span>
+                <span id="mead-status-badge" class="badge-yes">NORMAL OPERATION</span>
+              </div>
+            </div>
+            <div style="width:220px;">
+              <input id="mead-slider" class="styled-range" type="range" min="895" max="1100" step="5" value="1045" />
+              <div class="mono" style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted);"><span>895 ft (Dead Pool)</span><span>1,100 ft</span></div>
+            </div>
+          </div>
+          <div class="sim-grid">
+            <div class="tank-wrap">
+              <div class="tank-threshold" style="bottom: 51.2%;">1,000 ft · M1000</div>
+              <div class="tank-threshold" style="bottom: 68.3%; border-color:var(--canyon); color:#FDBA74; background:none;">1,035 ft · Tier 1</div>
+              <div id="mead-water" class="tank-water"></div>
+            </div>
+            <div id="policy-bars" style="display:flex; flex-direction:column; justify-content:center;"></div>
+          </div>
+          <div style="font-size:12px; color:var(--text-muted);"><strong>Drag below 1,035 → 1,000 → 920 ft:</strong> Watch <span class="mono">ID 402</span> cut hard (2,000 KAF) while 4-tier <span class="mono">ID 177</span> steps up gradually.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: Q3a -->
+    <section class="slide" data-slide="5">
+      <div class="eyebrow"><span class="tag-pill">Q3a · SEMA</span><span>DEFINING &amp; QUANTIFYING ROBUSTNESS</span></div>
+      <h2>Performance Metric (M) ≠ Robustness Metric</h2>
+      <div class="grid-2-wide">
+        <div class="paper-frame" data-zoom-base="image-11-1" data-zoom-title="Bonham et al. (2024) — Fig. 3: 8 Robustness Metric Types (50+ Metrics Total)">
+          <img data-base="image-11-1" data-pref="png" alt="Paper Fig 3" />
+          <span class="zoom-hint">🔍 Click for 2.2× Magnifier</span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="glass glass-accent-water">
+            <h3>4 Families × 8 Types × 8 Objectives = <span style="color:var(--water)">50+ Metrics</span></h3>
+            <div class="grid-2" style="gap:10px; margin-top:8px;">
+              <div style="background:rgba(255,255,255,0.04); padding:9px; border-radius:8px;"><strong class="mono" style="color:var(--water); font-size:12px;">1. Threshold</strong><div style="font-size:12.5px; color:#CBD5E1;">Satisficing (% SOWs passing) &amp; Satisficing Deviation</div></div>
+              <div style="background:rgba(255,255,255,0.04); padding:9px; border-radius:8px;"><strong class="mono" style="color:var(--purple); font-size:12px;">2. Regret</strong><div style="font-size:12.5px; color:#CBD5E1;">Regret from Best &amp; % Dev from Opt (90th pct)</div></div>
+              <div style="background:rgba(255,255,255,0.04); padding:9px; border-radius:8px;"><strong class="mono" style="color:var(--emerald); font-size:12px;">3. Risk-Neutral</strong><div style="font-size:12.5px; color:#CBD5E1;">Mean (Laplace), Hurwicz, Mean-Variance</div></div>
+              <div style="background:rgba(255,255,255,0.04); padding:9px; border-radius:8px;"><strong class="mono" style="color:var(--danger); font-size:12px;">4. Risk-Averse</strong><div style="font-size:12.5px; color:#CBD5E1;">Maximin (100th percentile worst-case SOW)</div></div>
+            </div>
+          </div>
+          <div class="glass glass-accent-canyon">
+            <h3>A Priori (McPhail 2021) → A Posteriori (Bonham 2024)</h3>
+            <p class="lead">Instead of locking managers into one metric via questionnaire before seeing outcomes, Bonham computes 50+ metrics so stakeholders discover hidden traps interactively.</p>
+          </div>
+        </div>
+      </div>
+      <div class="course-strip"><strong>GROUP 2 (SUNKARA 2023) BRIDGE:</strong><span>Sunkara proved statically across 720 definitions that risk attitude flips rankings; Bonham turns that insight into a live web decision desk.</span></div>
+    </section>
+
+    <!-- SLIDE 7: Q3b (FIG 6 → İNTERAKTİF 463 → 14 → 9 → 4 PARALEL KOORDİNAT) -->
+    <section class="slide" data-slide="6">
+      <div class="eyebrow"><span class="tag-pill">Q3b · SEMA · INTERACTIVE</span><span>PHASE 1 → PHASE 2: THE HIDDEN MAXIMIN TRAP</span></div>
+      <h2>Filtering 463 Policies: When "Robust" Hides a 3,700 KAF Disaster</h2>
+      <div class="paper-callout-layout">
+        <div class="paper-frame" data-zoom-base="image-13-1" data-zoom-title="Bonham et al. (2024) — Fig. 6: Maximin 100th Percentile Trap (5 Policies > 3,000 KAF)">
+          <img data-base="image-13-1" data-pref="png" alt="Paper Fig 6 Maximin" />
+          <div class="focus-box" style="top:14%; left:68%; width:17%; height:19%; border-color:#EF4444;"></div>
+          <span class="zoom-hint">🔍 Click to Magnify Fig. 6</span>
+        </div>
+        <svg class="callout-connector" viewBox="0 0 62 110">
+          <circle cx="4" cy="55" r="5" fill="#EF4444"/>
+          <path class="callout-line" d="M 8 55 L 56 55" style="stroke:#EF4444;" />
+          <polygon points="54,49 62,55 54,61" fill="#EF4444"/>
+        </svg>
+        <div class="glass" style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div id="pc-phase-btns" class="btn-group">
+              <button class="phase-btn active" data-phase="0">All (463)</button>
+              <button class="phase-btn" data-phase="1">Phase 1: Satisficing (14)</button>
+              <button class="phase-btn danger-btn" data-phase="2">Phase 2: Maximin Trap!</button>
+              <button class="phase-btn" data-phase="3">Brush &lt;2500 (9)</button>
+              <button class="phase-btn" data-phase="4">Regret Finalists (4)</button>
+            </div>
+            <span id="pc-count-badge" class="badge-yes">463 Policies</span>
+          </div>
+          <div class="chart-box"><canvas id="pc-canvas" width="760" height="285"></canvas></div>
+          <div id="pc-caption" style="font-size:12.5px; color:#E2E8F0;"><strong>Reading rule:</strong> Each vertical axis is a metric, each line is a policy, <strong>downward = better</strong>, crossing lines = trade-off.</div>
+        </div>
+      </div>
+      <div class="course-strip"><strong>LECTURE 2 &amp; TUTORIAL 6 Q9:</strong><span>Binary satisficing &amp; average volumetric shortage (LB.Avg) mask extreme single-year failure magnitude (LB.Max up to 3,698 KAF).</span></div>
+    </section>
+
+    <!-- SLIDE 8: Q4a-b -->
+    <section class="slide" data-slide="7">
+      <div class="eyebrow"><span class="tag-pill">Q4a–b · SEMA</span><span>CONFLICTS, COMPROMISES &amp; SYNERGIES</span></div>
+      <h2>Evidence from Fig. 7: Crossing Lines Reveal Real Trade-offs</h2>
+      <div class="grid-2-wide">
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="paper-frame" data-zoom-base="image-14-1" data-zoom-title="Bonham et al. (2024) — Fig. 7: Regret from Best & Interactive Policy Table">
+            <img data-base="image-14-1" data-pref="png" alt="Paper Fig 7" style="max-height:38vh;" />
+            <span class="zoom-hint">🔍 Click to Magnify Fig. 7</span>
+          </div>
+          <div class="glass" style="padding:10px 14px; display:flex; justify-content:space-between; align-items:center; cursor:pointer;" data-zoom-base="09" data-zoom-title="Paper Page 9 — Fig. 7 & Fig. 8 Tier Operation Diagrams (402, 256, 177, 364)">
+            <span class="mono" style="font-size:12px; color:var(--water);">📄 Open Full Page 9 (Fig. 8 Bar Diagrams)</span>
+            <span class="hud-btn">Zoom Page 9</span>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="glass glass-accent-danger">
+            <h3>Key Conflicts (Crossing Traces)</h3>
+            <ul class="clean-list danger">
+              <li><strong>Storage vs. Shortage Volume:</strong> <span class="mono">ID 402</span> protects Mead/Powell best (2,000 KAF cut) vs. <span class="mono">ID 364</span> lowest avg cut (1,050 KAF) but worst elevation regret.</li>
+              <li><strong>Average Cut vs. Frequency/Duration:</strong> <span class="mono">ID 364</span> cuts often &amp; long (31% freq, 9.8 yr dur) vs. <span class="mono">ID 256</span> rarer/shorter (18.4%, 3.0 yr).</li>
+              <li><strong>Meta-Tradeoff:</strong> Satisficing vs. Maximin risk attitudes.</li>
+            </ul>
+          </div>
+          <div class="glass glass-accent-emerald">
+            <h3>Synergies &amp; Knee-Point Compromises (T3–T4)</h3>
+            <ul class="clean-list emerald">
+              <li><strong>Parallel movement:</strong> <span class="mono">P3490</span> &amp; <span class="mono">M1000</span> elevation protection co-improve.</li>
+              <li><strong>Joint robustness:</strong> 9 policies satisfy BOTH Satisficing ≥ 0.7 and Maximin LB.Max &lt; 2,500 KAF.</li>
+              <li><strong>Knee points:</strong> <span class="mono">ID 177</span> (4 gradual tiers) &amp; <span class="mono">ID 256</span> balance UB and LB.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: Q4c -->
+    <section class="slide" data-slide="8">
+      <div class="eyebrow"><span class="tag-pill">Q4c · SEMA</span><span>WHY IS THE CRB A "WICKED PROBLEM"?</span></div>
+      <h2>Case-Specific Evidence of Wickedness in the Colorado Basin</h2>
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div class="glass glass-accent-canyon">
+          <div class="mono" style="color:var(--canyon); font-size:12px; margin-bottom:6px;">01 · NO DEFINITIVE FORMULATION</div>
+          <h3>Metrics Evolve With Learning</h3>
+          <p class="lead">Stakeholders disagree not just on water objectives, but on how to define "robustness" itself. Seeing the Fig. 6 trap shifts preferences (<em>contextual preferences</em>).</p>
+        </div>
+        <div class="glass glass-accent-water">
+          <div class="mono" style="color:var(--water); font-size:12px; margin-bottom:6px;">02 · NO SINGLE RIGHT SOLUTION</div>
+          <h3>Risk Is Shifted, Not Eliminated</h3>
+          <p class="lead">Every Pareto rule shifts pain across basins (UB vs. LB) or time (frequent shallow cuts vs. rare deep shocks). Choosing <span class="mono">402</span> vs <span class="mono">364</span> is a value judgment.</p>
+        </div>
+        <div class="glass glass-accent-danger">
+          <div class="mono" style="color:var(--danger); font-size:12px; margin-bottom:6px;">03 · HIGH-STAKES LOCK-IN</div>
+          <h3>Irreversible Institutional Stakes</h3>
+          <p class="lead">40M people, $1.4T economy, interstate compacts &amp; US–Mexico treaties mean locking into the wrong post-2026 rule risks dead-pool and hydropower collapse.</p>
+        </div>
+      </div>
+      <div class="course-strip"><strong>LECTURE 6 &amp; SERIOUS GAME:</strong><span>Kwakkel et al. (2016): "Separation between problem formulation and solution breaks down." · Decisions for the Decade: "Robustness trades upside for protection."</span></div>
+    </section>
+
+    <!-- SLIDE 10: Q5 (500 SOW ANİMASYONU — 500'DE SABİT KALIR) -->
+    <section class="slide" data-slide="9">
+      <div class="eyebrow"><span class="tag-pill">Q5 · ENES</span><span>UNCERTAINTY REPRESENTATION &amp; BLIND SPOTS</span></div>
+      <h2>Two-Stage Uncertainty: 500 cLHS Futures — And What's Missing</h2>
+      <div class="grid-2-wide">
+        <div class="glass" style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="mono" style="font-size:12px; color:var(--water);">cLHS SAMPLING (STOPS AT 500)</span>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <span id="sow-counter" class="badge-yes">0 / 500 SOWs</span>
+              <button id="sow-replay-btn" class="hud-btn">↻ Replay</button>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="sow-canvas" width="540" height="270"></canvas></div>
+          <div style="font-size:12px; color:var(--text-muted);"><strong>X:</strong> Lees Ferry Streamflow (drier → wetter) · <strong>Y:</strong> UB Demand (4.2–6.0 MAF) · <strong>Color:</strong> Initial Mead Level.</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="glass glass-accent-water">
+            <h3>Q5a–b · How Uncertainty Is Modeled</h3>
+            <ul class="clean-list">
+              <li><strong>Well-characterized / Narrow (Opt):</strong> Borg optimization uses narrow historical streamflow assumptions.</li>
+              <li><strong>Deep Uncertainty (Stress-Test):</strong> 500 cLHS SOWs (Hist + Paleo + CMIP-3 flows, UB demand, initial pool elevations).</li>
+            </ul>
+          </div>
+          <div class="glass glass-accent-danger" style="display:flex; gap:12px; align-items:center;">
+            <img data-base="image-19-1" data-pref="jpg" style="width:108px; height:108px; object-fit:cover; border-radius:10px; flex-shrink:0;" alt="Imperial Valley Canal" />
+            <div>
+              <h3 style="color:#FCA5A5;">Q5c · Critical Omitted Uncertainties</h3>
+              <ul class="clean-list danger" style="font-size:13px;">
+                <li><strong>Outdated CMIP-3 (2012):</strong> Misses CMIP-6 warming &amp; extremes (Lecture 1 Hoover Dam &amp; G5 Semmendinger).</li>
+                <li><strong>Fixed Lower Basin Demand:</strong> Ignores CA/AZ/NV growth &amp; conservation shifts.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: Q6 -->
+    <section class="slide" data-slide="10">
+      <div class="eyebrow"><span class="tag-pill">Q6 · ENES</span><span>STAKEHOLDERS &amp; REPRESENTATION GAP</span></div>
+      <h2>Mentioned ≠ Measured: Who Is Missing From Table 1?</h2>
+      <div class="grid-2-wide">
+        <div class="glass">
+          <table class="mini-table">
+            <thead><tr><th>Stakeholder</th><th>Evaluated?</th><th>Representation in Paper</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Upper Basin States</strong></td><td><span class="badge-yes">EXPLICIT</span></td><td>3 metrics (<span class="mono">LF.Deficit, P.WYR, P3490</span>)</td></tr>
+              <tr><td><strong>Lower Basin (Aggregate)</strong></td><td><span class="badge-yes">EXPLICIT</span></td><td>5 metrics (<span class="mono">M1000, LB.Avg/Freq/Max/Dur</span>)</td></tr>
+              <tr><td><strong>Hydropower</strong></td><td><span class="badge-mid">INDIRECT</span></td><td>Elevation proxy only (<span class="mono">P3490</span>), no GWh/$</td></tr>
+              <tr><td><strong>Mexico (Treaty)</strong></td><td><span class="badge-no">MISSING</span></td><td>Bundled inside aggregate LB cuts</td></tr>
+              <tr><td><strong>Ecosystems / Delta</strong></td><td><span class="badge-no">MISSING</span></td><td>Named on p. 1, zero environmental metrics</td></tr>
+              <tr><td><strong>Recreation</strong></td><td><span class="badge-no">MISSING</span></td><td>Named on p. 1, not quantified</td></tr>
+              <tr><td><strong>Tribal Nations</strong></td><td><span class="badge-no">MISSING</span></td><td>Mentioned only as future app users (p. 10)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="glass" style="padding:10px;">
+            <img data-base="image-21-1" data-pref="jpg" style="width:100%; height:190px; object-fit:cover; border-radius:10px; display:block;" alt="Dry Colorado Delta" />
+            <div style="padding:8px 4px 2px; font-size:13px; color:#E2E8F0;"><strong>Colorado River Delta (Mexico):</strong> Rarely reaches the sea — yet has no dedicated metric in Table 1.</div>
+          </div>
+          <div class="glass glass-accent-canyon">
+            <h3>Competing vs. Aligned Interests</h3>
+            <p class="lead"><strong>Competing:</strong> UB storage vs. LB deliveries; cities &amp; farms lumped together.<br><strong>Aligned:</strong> Keeping both lakes above critical dead-pool levels.</p>
+          </div>
+        </div>
+      </div>
+      <div class="course-strip"><strong>LECTURE 8 &amp; PEER CONTRAST:</strong><span>"Stakeholder included ≠ evaluated." Unlike Conowingo (T2: FERC, Rec, Hydro) and Group 2 (Sunkara: 12 actors incl. ecology &amp; tribes), Bonham omits explicit ecological/Tribal metrics.</span></div>
+    </section>
+
+    <!-- SLIDE 12: Q7 -->
+    <section class="slide" data-slide="11">
+      <div class="eyebrow"><span class="tag-pill">Q7 · DENIZ ADA</span><span>CE 48V METHODS &amp; SEMESTER SYNTHESIS</span></div>
+      <h2>MORDM Steps 1–3 Mastered — Step 4 Deliberately Left Open</h2>
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div class="glass glass-accent-emerald"><div class="mono" style="color:var(--emerald); font-size:12px;">STEP 1 · ✅ DONE</div><h3>Problem Framing</h3><p class="lead">XLRM structure (L6)</p></div>
+        <div class="glass glass-accent-emerald"><div class="mono" style="color:var(--emerald); font-size:12px;">STEP 2 · ✅ DONE</div><h3>MOEA Search</h3><p class="lead">Borg + CRSS → 463 rules (L3, T3–4)</p></div>
+        <div class="glass glass-accent-water"><div class="mono" style="color:var(--water); font-size:12px;">STEP 3 · ⭐ NOVELTY</div><h3>Interactive Robustness</h3><p class="lead">50+ metrics, global linking, Activity Log</p></div>
+        <div class="glass glass-accent-danger"><div class="mono" style="color:var(--danger); font-size:12px;">STEP 4 · ❌ MISSING</div><h3>Vulnerability Analysis</h3><p class="lead">No PRIM / CART / Factor Mapping (L7)</p></div>
+      </div>
+      <div class="grid-2">
+        <div class="glass glass-accent-water">
+          <h3>Direct Tutorial Link: Rhodium Cited on Page 4!</h3>
+          <p class="lead">Authors cite <strong>Rhodium</strong> (Tutorial 3), OpenMORDM &amp; EMA Workbench as generation tools, positioning their Shiny app as the interactive selection &amp; provenance layer.</p>
+          <button class="hud-btn" style="margin-top:10px;" data-zoom-base="10" data-zoom-title="Bonham et al. (2024) — Page 10 (Fig. 9: Activity Log Provenance)">🔍 Inspect Fig. 9 Activity Log (Page 10)</button>
+        </div>
+        <div class="glass glass-accent-canyon">
+          <h3>Full-Semester Peer Synthesis (Group 1 → Group 6)</h3>
+          <ul class="clean-list">
+            <li><strong>G1 Bertoni &amp; Herman (2014):</strong> Same <em>a posteriori</em> philosophy.</li>
+            <li><strong>G2 Sunkara (2023):</strong> Multimetric twin — adds CART &amp; sampling check.</li>
+            <li><strong>G3 Murgatroyd &amp; Hall:</strong> Adaptive triggers (fixes DMDU Principle 3).</li>
+            <li><strong>G5 Semmendinger &amp; G6 Quinn:</strong> CMIP-6, GBT &amp; Logistic Regression Step 4.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 13: Q8 -->
+    <section class="slide" data-slide="12">
+      <div class="eyebrow"><span class="tag-pill">Q8 · DENIZ ADA</span><span>DECISION RELEVANCE &amp; CRITICAL ASSESSMENT</span></div>
+      <h2>Sufficient for a Real-World Decision? Powerful Filter — Not Alone</h2>
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="glass glass-accent-emerald">
+          <h3 style="color:#6EE7B7;">Strengths for Decision Support</h3>
+          <ul class="clean-list emerald">
+            <li><strong>Challenges hidden assumptions:</strong> Exposes the ~1 MAF Maximin trap invisible to satisficing.</li>
+            <li><strong>Decision Provenance:</strong> Downloadable Activity Log (Fig. 9) ensures public-agency reproducibility.</li>
+            <li><strong>Real-world uptake:</strong> Bureau of Reclamation is actively adapting the app for Post-2026 planning.</li>
+            <li><strong>Open-source &amp; transferable:</strong> Adaptable to any basin by swapping the database.</li>
+          </ul>
+        </div>
+        <div class="glass glass-accent-danger">
+          <h3 style="color:#FCA5A5;">Decision-Support Bottlenecks</h3>
+          <ul class="clean-list danger">
+            <li><strong>Main Limitation — No Step 4 Vulnerability Map:</strong> We see <em>which</em> 4 policies survive, not <em>which drought/demand thresholds break them</em>.</li>
+            <li><strong>Invisible Actors:</strong> Ecology, Tribes &amp; Mexico lack explicit metrics.</li>
+            <li><strong>Untested Cognitive Load:</strong> 50+ metrics risk decision paralysis; tested in only one workshop.</li>
+            <li><strong>Overfitting Risk (G5):</strong> Policies evolved on narrow historical flows.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="glass" style="text-align:center; border-color:var(--canyon); padding:13px;">
+        <strong class="mono" style="color:var(--canyon);">ENGINEERING VERDICT:</strong>
+        <span style="font-size:15px;"> Outstanding collaborative screening &amp; negotiation tool — must be coupled with Step 4 vulnerability analysis before signing treaties.</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 14: Q9 -->
+    <section class="slide" data-slide="13">
+      <div class="eyebrow"><span class="tag-pill">Q9 · DENIZ ADA</span><span>EXTENDING THE RESEARCH TODAY</span></div>
+      <h2>Four Targeted Upgrades — Each Fixing an Identified Gap</h2>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="glass" style="display:grid; grid-template-columns:1fr 44px 1.5fr 135px; align-items:center; gap:10px; padding:14px 18px;">
+          <div><strong style="color:#FCA5A5;">Gap 1 (Q8):</strong> No Step 4 Vulnerability Map</div>
+          <div class="mono" style="color:var(--water); font-size:20px; text-align:center;">→</div>
+          <div>Activate app's <em>Sensitivity Analysis</em> tab with interactive <strong>PRIM / CART factor mapping</strong> on finalists (402, 256, 177, 364).</div>
+          <span class="badge-yes" style="text-align:center;">L7 · G2 · G6</span>
+        </div>
+        <div class="glass" style="display:grid; grid-template-columns:1fr 44px 1.5fr 135px; align-items:center; gap:10px; padding:14px 18px;">
+          <div><strong style="color:#FCA5A5;">Gap 2 (Q5):</strong> CMIP-3 &amp; Fixed LB Demand</div>
+          <div class="mono" style="color:var(--water); font-size:20px; text-align:center;">→</div>
+          <div>Upgrade to <strong>CMIP-6 + Amplified Extremes (T5)</strong>, add Lower Basin demand uncertainty &amp; sampling sensitivity check.</div>
+          <span class="badge-yes" style="text-align:center;">L5 · T5 · G5</span>
+        </div>
+        <div class="glass" style="display:grid; grid-template-columns:1fr 44px 1.5fr 135px; align-items:center; gap:10px; padding:14px 18px;">
+          <div><strong style="color:#FCA5A5;">Gap 3 (Q6):</strong> Unmeasured Stakeholders</div>
+          <div class="mono" style="color:var(--water); font-size:20px; text-align:center;">→</div>
+          <div>Add explicit Table 1 metrics for <strong>environmental flows, hydropower revenue, Mexico &amp; Tribal water rights</strong>.</div>
+          <span class="badge-yes" style="text-align:center;">L8 · T2 · G2</span>
+        </div>
+        <div class="glass" style="display:grid; grid-template-columns:1fr 44px 1.5fr 135px; align-items:center; gap:10px; padding:14px 18px;">
+          <div><strong style="color:#FCA5A5;">Gap 4 (Q7):</strong> Static Elevation Tiers</div>
+          <div class="mono" style="color:var(--water); font-size:20px; text-align:center;">→</div>
+          <div>Evolve static T1e–T6e triggers into <strong>Dynamic Adaptive Policy Pathways (DAPP)</strong> driven by multi-year flow &amp; demand indicators.</div>
+          <span class="badge-yes" style="text-align:center;">L6 · G3</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 15: Q10 KAPANIŞ -->
+    <section class="slide" data-slide="14">
+      <div class="closing-hero">
+        <img data-base="image-26-1" data-pref="jpg" alt="Horseshoe Bend, Colorado River" />
+        <div class="closing-overlay">
+          <div class="eyebrow" style="margin-bottom:10px;"><span class="tag-pill">Q10 · MAIN ENGINEERING LESSON</span><span>DENIZ ADA · Q&amp;A</span></div>
+          <h1 style="margin-bottom:12px;">“Under deep uncertainty, robustness is not a single number — it is a trade-off lens.”</h1>
+          <p class="lead" style="max-width:920px; margin-bottom:20px;">
+            Locking into one <em>a priori</em> metric before seeing system consequences masked up to <strong>3.7 MAF</strong> worst-case shortages (5 of 14 "robust" policies). Decision support must help stakeholders learn <em>a posteriori</em> across multiple robustness definitions.
+          </p>
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px;">
+            <div>
+              <div class="mono" style="color:var(--water); font-size:13px;">Live Shiny App: nabocrb.shinyapps.io/CRB-Robustness-App-JWRPM</div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:5px;">Refs: Bonham et al. (2024) · Kasprzyk et al. (2013) · Herman et al. (2014, 2015) · McPhail et al. (2018, 2021) · Sunkara et al. (2023) · Murgatroyd &amp; Hall (2021) · Zatarain-Salazar et al. (2016) · Yildiz et al. (2023)</div>
+            </div>
+            <div class="mono" style="font-size:20px; font-weight:700; color:var(--canyon);">Thank you — Questions?</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ALT KONTROL ÇUBUĞU -->
+  <div id="hud-bar">
+    <div class="hud-group">
+      <button id="btn-prev" class="hud-btn">← Prev</button>
+      <span id="hud-counter" class="mono">01 / 15</span>
+      <button id="btn-next" class="hud-btn">Next →</button>
+    </div>
+    <div class="hud-group">
+      <span id="hud-speaker" class="mono" style="color:var(--water); font-weight:700;">Group 4 · Cover</span>
+    </div>
+    <div class="hud-group">
+      <button id="btn-peek" class="hud-btn" title="Haritayı Tam Gör (M)">🗺️ Map (M)</button>
+      <button id="btn-fs" class="hud-btn" title="Tam Ekran (F)">⛶</button>
+    </div>
+  </div>
+  <div id="progress-track"><div id="progress-bar"></div></div>
+
+  <!-- TELEFON SANAL LAZER NOKTASI -->
+  <div id="laser-dot"></div>
+
+  <!-- PAPER BÜYÜTEÇ & 2.2x MERCEK MODALI -->
+  <div id="lightbox">
+    <div class="lightbox-top">
+      <span id="lightbox-title" class="mono" style="color:var(--water); font-size:13px;"></span>
+      <button id="btn-close-lb" class="hud-btn" style="background:var(--canyon); color:#fff; border:none;">✕ Close (ESC)</button>
+    </div>
+    <div class="lightbox-stage" id="lightbox-stage">
+      <img id="lightbox-img" alt="Zoomed Paper Figure" />
+    </div>
+  </div>
+  <div id="loupe"></div>
+
+  <!-- Kütüphaneler (Çevrimdışı kalınsa bile sunumu bozmaz) -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+
+  <!-- Modüler Sunum Dosyaları -->
+  <script src="js/config.js"></script>
+  <script src="js/interactives.js"></script>
+  <script src="js/remote-sync.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
