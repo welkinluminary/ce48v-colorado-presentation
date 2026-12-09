@@ -58,3 +58,6 @@ PRESENTATION_CONFIG.slides.forEach(m=>{let n=Number(m.q.match(/Q(\d+)/)?.[1]);m.
 
 // V4.2.1: photo is a separate slide after both drought reveals.
 PRESENTATION_CONFIG.slides.splice(3,0,{q:"Q1",speaker:"Hazal",title:"I’ve actually been there",focus:["q1","mead"],questionNumber:1,questionText:PRESENTATION_CONFIG.questions[0]});
+
+// V4.3: local application is a Q9 extension, not a new assessment question.
+PRESENTATION_CONFIG.slides.splice(PRESENTATION_CONFIG.slides.length-1,0,{q:'Q9',speaker:'Deniz Ada',title:'From Colorado to Türkiye',focus:['q9'],questionNumber:9,questionText:PRESENTATION_CONFIG.questions[8]});

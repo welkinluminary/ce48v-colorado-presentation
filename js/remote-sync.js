@@ -15,8 +15,8 @@ window.RemoteSync=(function(){
  function identity(m){if(m.role==='presenter'&&m.token===secret)return{role:'presenter',id:String(m.client||'presenter').slice(0,80)};if(m.role==='audience')return{role:'audience',id:String(m.client||'').slice(0,80)};return null}
  function setAudienceQR(open){const el=$('audience-join');if(el){el.hidden=open===undefined?!el.hidden:!open;publish()}}
  function initHost(){if(new URLSearchParams(location.search).has('embed'))return;room='CRB'+random().slice(0,10);secret=random();$('room-code-label').textContent=room;
- const remote=new URL('remote.html?v=4.2.1',location.href);remote.searchParams.set('room',room);remote.searchParams.set('token',secret);
- const aud=new URL('audience.html?v=4.2.1',location.href);aud.searchParams.set('room',room);
+ const remote=new URL('remote.html?v=4.3.0',location.href);remote.searchParams.set('room',room);remote.searchParams.set('token',secret);
+ const aud=new URL('audience.html?v=4.3.0',location.href);aud.searchParams.set('room',room);
  const qr=(el,url)=>{if(window.QRCode){el.innerHTML='';new QRCode(el,{text:url.href,width:76,height:76})}else el.textContent='QR unavailable'};qr($('qr-box'),remote);qr($('audience-qr'),aud);$('audience-link').href=aud.href;const large=$('audience-qr-large');if(window.QRCode)new QRCode(large,{text:aud.href,width:420,height:420});else large.textContent='QR unavailable';$('join-room').textContent='Room: '+room;$('expand-audience-qr').onclick=()=>setAudienceQR(true);$('hud-audience-qr').onclick=()=>setAudienceQR(true);$('close-audience-qr').onclick=()=>setAudienceQR(false);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('audience-join').hidden)setAudienceQR(false);if(e.key.toLowerCase()==='q')setAudienceQR()});
  const link=document.createElement('a');link.href=remote.href;link.target='_blank';link.rel='noopener';link.className='hud-btn';link.textContent='Open presenter';document.querySelector('.qr-panel>div:last-child').append(link);
  // Presenter QR is hidden by default on the projected cover. Reveal it privately when connecting.
