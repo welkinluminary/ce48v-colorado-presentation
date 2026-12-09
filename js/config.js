@@ -55,3 +55,6 @@ PRESENTATION_CONFIG.questions=["What is the case study and engineering decision 
 PRESENTATION_CONFIG.questionTopics=["Case study and decision", "XLRM problem framing", "Performance and robustness", "Trade-offs and wickedness", "Uncertainty", "Stakeholder representation", "CE48V course connections", "Decision relevance", "Proposed improvements", "Main engineering lesson"];
 PRESENTATION_CONFIG.slides.splice(5,0,{q:"Q3",speaker:"Sema",title:"What does robust actually mean?",focus:["q3"]});
 PRESENTATION_CONFIG.slides.forEach(m=>{let n=Number(m.q.match(/Q(\d+)/)?.[1]);m.questionNumber=n||0;m.questionText=n?PRESENTATION_CONFIG.questions[n-1]:"Welcome to the presentation";});
+
+// V4.2.1: photo is a separate slide after both drought reveals.
+PRESENTATION_CONFIG.slides.splice(3,0,{q:"Q1",speaker:"Hazal",title:"I’ve actually been there",focus:["q1","mead"],questionNumber:1,questionText:PRESENTATION_CONFIG.questions[0]});

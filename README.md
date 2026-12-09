@@ -42,3 +42,6 @@ The browser tests used a local headless Chromium render with mocked session tran
 Requires a working V4 (or install the cumulative package over V2). 22 slides: one Q3 conceptual introduction added; Q4 Figure 8 and Q7 Tutorial 6 experiment are additional reveal stages, not extra slides. Q1–Q10 navigation uses first slide per question; audience shows the question and local figure. Original GIFs are extracted from Group 4 Bonham Animated v2 (3), slides 3, 8, 24; original Figure 8 from slide 16. Hamit group's Red River animations are a visual reference only, not reproduced as Colorado geography.
 Speaker notes remain in `js/speaker-notes.js` keyed by slide ID. Edit the strings, not the IDs. Deniz Ada's `ada-0` to `ada-7` are deliberately empty until approved. Hazal and Enes scripts are retained, with an optional visual cue for Hazal.
 Original app opens as an external link; use the existing Figure 4 screenshot if unavailable. Live multi-device testing must be done in class.
+
+## V4.2.1 bugfix
+23 slides; new Hazal photograph after the drought reveals. Upload all files in this patch, including the four media files, retaining folder names. Cache version 4.2.1. Press Start round 2 to automatically reveal failure sizes and open the second poll. Show audience QR is in the bottom remote panel. Speaker notes remain editable by stable key.

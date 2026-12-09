@@ -391,3 +391,37 @@ body.map-peek .map-pin.question-stop:not(.is-focus){opacity:.95!important}
 .revised[data-key=ada-2] .t6-design img{width:auto;height:auto;max-width:100%;max-height:40vh;}
 .polish-visual .zoom-hint{padding:5px 10px;border-radius:5px;font-size:12px;margin:3px 5px 5px;}
 @media(max-height:720px){.revised[data-key=sema-robust] .polish-visual img{max-height:51vh}.revised[data-key=ada-2] .t6-design img{max-height:35vh}}
+
+/* V4.2.1 — scoped reveal and laser layout fixes. */
+.slide {overflow:hidden;min-height:0;}
+.slide:not(.active){visibility:hidden;}
+.slide.active{visibility:visible;}
+.slide .grid-2-wide,.slide .paper-frame,.slide .figure-card{min-width:0;min-height:0;}
+[data-reveal].unrevealed{opacity:0!important;visibility:hidden;pointer-events:none;}
+[data-key=sema-phase1] .final-filter{padding:10px 12px;border-top:1px solid #345361;margin-top:14px;font-weight:650;line-height:1.4;}
+[data-key=sema-tradeoffs] .tradeoff-first,[data-key=sema-tradeoffs] .tradeoff-second{min-height:0;max-width:100%;flex-shrink:1;}
+[data-key=sema-tradeoffs] .tradeoff-second .policy-diagram{display:flex;align-items:center;justify-content:center;min-height:0;max-width:100%;max-height:38vh;}
+[data-key=sema-tradeoffs] .tradeoff-second .policy-diagram img{width:100%;height:auto;max-height:36vh;object-fit:contain;display:block;}
+[data-key=sema-tradeoffs] .tradeoff-second.unrevealed{display:none!important;}
+[data-key=sema-tradeoffs] .policy-roles{flex:none;}
+[data-key=sema-tradeoffs] .poll-host,.slide[data-key=sema-poll] .poll-host{flex:none;margin-top:4px;}
+.slide[data-key=sema-poll] .poll-host .poll-option{padding:5px 8px;}
+[data-key=sema-poll] .severity svg{max-height:9vh;}
+[data-key=sema-poll] .policy-demo{padding:10px 14px;}
+[data-key=sema-poll] .scenario-cells{margin:8px 0;}
+[data-key=hazal-photo] .hazal-photo-hero{display:grid;grid-template-columns:minmax(0, .7fr) minmax(0,1.3fr);align-items:center;gap:32px;flex:1;min-height:0;}
+[data-key=hazal-photo] .photo-message{max-width:550px;padding:14px 24px;}
+[data-key=hazal-photo] .photo-message h3{font-size:clamp(24px,3vw,45px);line-height:1.18;}
+[data-key=hazal-photo] .photo-message p{font-size:clamp(15px,1.65vw,25px);line-height:1.5;}
+[data-key=hazal-photo] .photo-message small{color:#9bb6c7;}
+.hazal-photo-frame{background:none!important;border:none!important;box-shadow:none!important;display:flex;justify-content:center;align-items:center;height:100%;max-height:70vh;}
+.hazal-photo-frame img{display:block;object-fit:contain!important;height:100%;width:auto;max-width:100%;max-height:70vh!important;border-radius:12px;}
+[data-key=hazal-basin] .basin-figure.basin-auto{z-index:90;transform:var(--basin-transform)!important;transform-origin:center center;transition:transform .38s cubic-bezier(.2,.8,.25,1);box-shadow:0 10px 28px #0005;border:none!important;outline:none;}
+.laser-token{transition:transform .22s ease,color .2s ease,text-shadow .2s ease;transform-origin:center;}
+.laser-token.laser-text{display:inline-block;position:relative;z-index:11;transform:scale(1.18)!important;color:#d7fcff!important;text-shadow:0 0 10px #4de9f2,0 0 21px #27c8e2a0;box-shadow:none!important;border-color:transparent!important;}
+#mead-slider.styled-range{appearance:none;-webkit-appearance:none;height:8px;background:#34596a;border-radius:8px;margin:9px 0;outline:none;}
+#mead-slider.styled-range::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;height:20px;width:20px;border-radius:50%;border:2px solid #d9fbff;background:#3ed1e4;box-shadow:0 0 0 3px #1b4a59;cursor:grab;}
+#mead-slider.styled-range::-moz-range-thumb{height:18px;width:18px;border-radius:50%;border:2px solid #d9fbff;background:#3ed1e4;cursor:grab;}
+#lightbox-stage{min-width:0;min-height:0;}
+#lightbox-img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;}
+@media(max-height:720px){[data-key=sema-tradeoffs] .tradeoff-second .policy-diagram img{max-height:31vh;}[data-key=hazal-photo] .hazal-photo-frame,[data-key=hazal-photo] .hazal-photo-frame img{max-height:64vh!important;}[data-key=sema-poll] .severity svg{max-height:7vh;}}
