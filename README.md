@@ -1,24 +1,30 @@
-# CE48V Group 4 — Bonham et al. (2024), revised web presentation
+# CE48V Group 4 — V3 classroom beta (21 slides)
 
-This version contains 19 slides: the original cover, Hazal (2–5), Sema (6–9), Enes (10–11), and Deniz Ada (12–19). It preserves Enes's supplied two-slide speaking sequence. The new Deniz Ada section follows the requested eight-slide outline. All course plots included in the revised section are embedded notebook outputs, not recreated results. The cLHS and parallel-coordinates demos and proposed scenario-discovery graphic are explicitly schematic.
+A static GitHub Pages presentation based on the V2 beta. No external database or build step is required.
 
-## Deploy on existing GitHub Pages
-1. Back up the existing repo or commit it before replacement.
-2. Unzip; upload the contents of this folder (index.html, remote.html, css/, js/, assets/) at the root of the existing repository, replacing matching files. Commit the update and allow GitHub Pages to publish the commit.
-3. Open the presentation page; refresh (Ctrl+F5) and scan the newly generated QR. Do not reuse an old room code.
-4. Wait for the host and phone to both say Connected before presenting.
-5. Check Next/Back, Landsat, Mead, 463→4, replay/pause, map, focus and progressive reveal from the actual phone.
+## Update safely
+1. Keep `backup-v1` intact. Create a new branch, e.g. `backup-v2`, from the currently published `main` before uploading.
+2. Extract the V3 update ZIP. Upload its **contents** (not the outer ZIP or folder) to `main` in the existing repo root, preserving `js`, `css`, and `assets` paths. Do not delete existing assets. This is a delta package, so it assumes V2 beta has already been deployed.
+3. Commit; wait for GitHub Actions / Pages deployment to turn green. Refresh the existing Pages URL with Ctrl+F5. The cover should show 01 / 21.
+4. Open the presenter QR privately (Show presenter QR), scan it, then hide it before projecting to the class. The separate Audience QR can be projected. A new page refresh creates a new room and clears votes.
+5. Verify both screens show the same current slide. Test map, focus, laser and voting before the presentation.
 
-## Controls
-- Keyboard: arrows/space (navigation), M (map), R (reveal next), Z (toggle magnifier), F (fullscreen), Esc (close figure/map).
-- Remote dynamically receives current slide, total slide count, and available controls. Inspect opens the selected figure; Close figure exits it. Magnifier and Laser are separate modes. Hover focus is optional and highlights a card after a short dwell; Focus hovered card opens it explicitly. Map mode exposes station controls. SOW replay runs at approximately 11 seconds on Normal and 22 seconds on Slow.
-- PeerJS status changes to Connected only after the data channel opens; the remote retries and displays errors. Public PeerJS still requires internet and a compatible WebRTC network. Same-origin browser tabs can use BroadcastChannel as a local fallback; it does NOT work across devices. No TURN server credentials are configured. If mobile network restrictions prevent WebRTC, test another Wi-Fi or configure an authorized TURN service. Fullscreen must be started on the presentation computer (browser user-gesture restriction).
+## Slides and speech notes
+- 1 cover; 2–5 Hazal; 6–11 Sema; 12–13 Enes; 14–21 Deniz Ada.
+- Edit `js/speaker-notes.js`. Stable keys `ada-0` through `ada-7` are empty placeholders; replace empty quotes with English text (use backticks for multiline text), leaving keys unchanged. Save/commit, refresh the presenter remote. Sources are in SPEAKER_SOURCES. Speaking duration is estimated at 115 words/minute, excluding bracketed stage directions.
+- Speaker notes are not displayed in Audience Mode, but this is a public static website: the source JS remains downloadable by anyone with access to the repo/site. Do not put private material in it.
+
+## Presenter and audience
+- Presenter: speech notes → parameter controls → laser/preview → fixed bottom navigation. Preview is a locally rendered, state-synchronized copy, not a video stream. It follows slide, figures, reveal and key controls. Square magnifier is fixed at 1.55×; click/tap an inspect target again to close.
+- Audience: follows slide selection and reveal; uses independent local sliders and figure inspection. Does not send slide-navigation commands. Use the Audience QR, not the presenter QR.
+- Sema's slide 6: Start the BEFORE poll, close/show results, reveal failure severity, start AFTER poll, close/show results. Slide 10: start trade-off poll. Votes are held in the host's memory; one vote per participant browser-session ID per poll, changeable while open. This is classroom interaction, not a secure election or a durable database. The presenter can reset results.
+- No TURN credentials are configured. PeerJS requires working internet/WebRTC; many devices or restricted mobile/Wi-Fi networks may fail. BroadcastChannel fallback works only between same-origin tabs of the same browser. If necessary use hand-raising and keyboard navigation. Speaker notes and slides work independently of polling once the assets are available.
+- Map uses the original map's natural coordinates, bounded pan/zoom, and illustrative question stops; the river trace is a hand-aligned approximation, not GIS data. Hazal's uploaded .gif is a single PNG frame; V3 preserves the map image and animates the route/station highlights via SVG.
+- Original Shiny app screenshot is available offline with the site assets; the optional external app link requires internet, and its availability is not guaranteed. Some browsers block programmatic opening from a remote event; use the on-screen link if needed.
+- Keyboard: arrows/space navigation, M map, R reveal, Z magnifier, F fullscreen, Esc close. Fullscreen requires computer interaction.
+
+## Verification
+All changed JS files and inline HTML scripts were checked for syntax. The 21 slides were rendered at 1440×900 and 1280×720 in an inline headless browser test with embedded assets. Host vote counting and changing an existing vote were exercised using a simulated BroadcastChannel, and reveal navigation was checked. Ordinary browser navigation and real cross-device WebRTC were blocked by the environment, so no claim is made that deployment, real QR scans or full classroom simultaneous connection have been verified. Test on the actual phone and classroom computer.
 
 ## Academic notes
-- Notebook T4 Part 3 saved values: max power found 868.6 MWh/day at 90.5% irrigation reliability; highest irrigation reliability found 96.19% at 859.6 MWh/day. Older PPTX values reflect another reported run and are not mixed with these plots.
-- Sunkara et al. (2023), DOI 10.1029/2022EF003469, Table 1 / Figure 7 / section 3.6: 12 actor-sector combinations (environmental flows proxy tribal interests), sensitivity to metric selection, CART. Murgatroyd & Hall (2021), DOI 10.1029/2020WR028117, Figure 1: observable indicators, optimized adaptation thresholds, dynamic testing. These are real paper figures, not generated diagrams.
-- Q10 uses the instructor's Document Analysis wording, Main Engineering Lesson. PYY is not confirmed. Sunkara has a Plain Language Summary (PLS), which may be what was meant, but this cannot establish the instructor's oral wording.
-- The actual app is linked and original Activity Log page can be inspected. A live recording was not captured; the linked site requires internet.
-
-## Verification / remaining work
-JS syntax checked and all 19 slides instantiated in an inline headless browser test, with local navigation/state, map, focus, filtering and reveal checks. The environment blocked ordinary browser URL navigation, so cross-device PeerJS connection, real QR scan and deployment have not been tested. Verify on the actual projector and phone. Other speakers' final requested changes have not been supplied; their sections were retained except for targeted factual wording and general interaction updates.
+All course plots in Deniz Ada's section are saved notebook outputs. The parallel-coordinates and 500 SOW demos and scenario-discovery graphic remain explicitly conceptual. Real Figure 5–8 screenshots support Sema's analysis. 25% storage refers to the study period, not today's conditions. Q10 follows Lecture 8: Main Engineering Lesson; PLS (Plain Language Summary) is a plausible but unconfirmed interpretation of the instructor's spoken abbreviation.

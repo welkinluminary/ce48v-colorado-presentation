@@ -79,7 +79,7 @@ window.Interactives = (function () {
     const canvas = document.getElementById('pc-canvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    const W = canvas.width, H = canvas.height;
+    const W = 760, H = 285; if(canvas.width!==W*3||canvas.height!==H*3){canvas.width=W*3;canvas.height=H*3;} ctx.setTransform(3,0,0,3,0,0);
     const padX = 56, padY = 34, usableW = W - padX * 2, usableH = H - padY * 2;
 
     document.querySelectorAll('#pc-phase-btns .phase-btn').forEach(b =>
@@ -138,7 +138,7 @@ window.Interactives = (function () {
 
     const meta = [
       { badge: '463 Policies', cls: 'badge-yes', text: '<strong>All Borg MOEA policies:</strong> 463 nondominated rules before robustness filtering.' },
-      { badge: '14 "Robust"',  cls: 'badge-yes', text: '<strong>Phase 1 (Satisficing ≥ 0.7):</strong> All 14 look equally safe on M1000, P3490 &amp; LB.Avg.' },
+      { badge: '14 "Robust"',  cls: 'badge-yes', text: '<strong>Phase 1 (Satisficing ≥ 0.7):</strong> 14 shortlisted by the initial satisficing criteria.' },
       { badge: '5 TRAP!',      cls: 'badge-no',  text: '<strong>Phase 2 (Maximin 100th pct):</strong> 5 of the 14 hide 3,000–3,700 KAF single-year disasters!' },
       { badge: '9 Survivors',  cls: 'badge-yes', text: '<strong>Brushed LB.Max &lt; 2,500 KAF:</strong> Catastrophic policies eliminated; 9 robust policies remain.' },
       { badge: '4 Finalists',  cls: 'badge-yes', text: '<strong>Regret Finalists:</strong> ID 402 (purple), ID 256 (blue), ID 177 (green 4-tier), ID 364 (orange).' }
@@ -154,7 +154,7 @@ window.Interactives = (function () {
   function permutation(n,seed){let a=Array.from({length:n},(_,i)=>i),v=seed;for(let i=n-1;i>0;i--){v=(1664525*v+1013904223)>>>0;const j=v%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
   const perm=permutation(500,47), colors=permutation(500,129), order=permutation(500,813);
   const sowPoints=order.map(i=>({x:(i+.5)/500,y:(perm[i]+.5)/500,elev:(colors[i]+.5)/500}));
-  function drawSow(){const canvas=document.getElementById('sow-canvas');if(!canvas)return;const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height,pad=44;
+  function drawSow(){const canvas=document.getElementById('sow-canvas');if(!canvas)return;const ctx=canvas.getContext('2d'),W=540,H=270,pad=44;if(canvas.width!==W*3||canvas.height!==H*3){canvas.width=W*3;canvas.height=H*3;}ctx.setTransform(3,0,0,3,0,0);
     ctx.clearRect(0,0,W,H);ctx.strokeStyle='rgba(148,163,184,0.22)';ctx.lineWidth=1;
     for(let g=0;g<=5;g++){const gx=pad+(W-pad*2)*g/5,gy=pad+(H-pad*2)*g/5;ctx.beginPath();ctx.moveTo(gx,pad);ctx.lineTo(gx,H-pad);ctx.stroke();ctx.beginPath();ctx.moveTo(pad,gy);ctx.lineTo(W-pad,gy);ctx.stroke();}
     ctx.fillStyle='#94A3B8';ctx.font='11px monospace';ctx.fillText('drier',pad,H-12);ctx.fillText('wetter',W-pad-42,H-12);ctx.fillText('6.0 MAF',1,pad+6);ctx.fillText('4.2 MAF',1,H-pad);
@@ -184,6 +184,7 @@ window.Interactives = (function () {
     setCurtain,
     setMeadElevation,
     setPcPhase,
+    sowState:()=>({count:sowCount,paused:sowPaused,speed:sowSpeed}), setSowCount:(n)=>{pauseSow();sowCount=Math.max(0,Math.min(500,+n||0));drawSow();},
     playSowOnce: () => { if (!sowPlayed) playSowAnimation(); },
     replaySow: playSowAnimation, pauseSow, resumeSow, setSowSpeed
   };
