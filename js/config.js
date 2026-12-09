@@ -49,3 +49,9 @@ PRESENTATION_CONFIG.mapMarkers.push({id:'upper-basin',label:'Upper Basin',x:490,
 
 PRESENTATION_CONFIG.polls.before={question:'Both policies meet the 600 KAF target in 8 of 10 futures. Which would you trust?',options:[['A','Policy A'],['B','Policy B'],['equal','Not enough information']]};
 PRESENTATION_CONFIG.polls.after={question:'After the reveal, which policy would you trust?' ,options:[['A','Policy A'],['B','Policy B'],['equal','No preference']]};
+
+// Final polish: shared question wording (adapted from Document Analysis).
+PRESENTATION_CONFIG.questions=["What is the case study and engineering decision problem?", "How can the problem be framed using XLRM?", "How is performance measured and robustness assessed?", "What trade-offs exist, and why is this a wicked problem?", "How is uncertainty represented, and what is missing?", "Which stakeholders are represented, and how?", "How does the study connect to CE48V methods?", "Is the analysis sufficient to support a real-world decision?", "How could the study be improved or extended?", "What is the main engineering lesson?"];
+PRESENTATION_CONFIG.questionTopics=["Case study and decision", "XLRM problem framing", "Performance and robustness", "Trade-offs and wickedness", "Uncertainty", "Stakeholder representation", "CE48V course connections", "Decision relevance", "Proposed improvements", "Main engineering lesson"];
+PRESENTATION_CONFIG.slides.splice(5,0,{q:"Q3",speaker:"Sema",title:"What does robust actually mean?",focus:["q3"]});
+PRESENTATION_CONFIG.slides.forEach(m=>{let n=Number(m.q.match(/Q(\d+)/)?.[1]);m.questionNumber=n||0;m.questionText=n?PRESENTATION_CONFIG.questions[n-1]:"Welcome to the presentation";});
