@@ -1,14 +1,34 @@
-<!doctype html><html lang="en" class="audience"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>CE48V Live Audience</title><link rel="stylesheet" href="css/phone.css"></head><body>
-<div class="top"><span id="slide-info">CE48V · Group 4</span><span id="conn-badge">Connecting…</span></div>
-<div class="panel"><div class="label">Live classroom poll</div><div id="poll" class="vote-block"><span class="note">The presenter will open voting during the presentation.</span></div></div>
-<div class="panel"><div class="label">Current slide</div><div class="preview-frame" id="preview"><iframe id="preview-iframe" src="index.html?embed=audience" title="Current slide"></iframe></div><div class="note">Slides follow the presenter. Your local controls do not change the projected screen.</div></div>
-<div class="panel" id="local"><div class="label">Explore independently</div><div id="controls"></div></div><button id="reconnect">Reconnect</button>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script><script src="js/config.js"></script><script src="js/client-sync.js"></script><script>
-const $=id=>document.getElementById(id),frame=$('preview-iframe');let state={},session,oldKey='',voted={};const room=new URLSearchParams(location.search).get('room');try{voted=JSON.parse(sessionStorage.getItem('votes-'+room)||'{}')}catch(e){}
-function size(){const w=state.width||1280,h=state.height||720;$('preview').style.aspectRatio=`${w}/${h}`;const r=$('preview').getBoundingClientRect();frame.style.width=w+'px';frame.style.height=h+'px';frame.style.transform=`scale(${r.width/w})`}
-function update(){size();frame.contentWindow?.postMessage(state,location.origin)}frame.addEventListener('load',update);window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='previewReady')update()});new ResizeObserver(size).observe($('preview'));
-function renderPoll(){const p=$('poll'),id=state.activePoll,def=PRESENTATION_CONFIG.polls[id],st=state.pollData?.[id];if(!def||!st?.open){p.textContent='Waiting for the next poll.';p.dataset.id='';p.dataset.vote='';return}if(p.dataset.id!==id||p.dataset.vote!==voted[id]){p.replaceChildren();p.dataset.id=id;p.dataset.vote=voted[id]||'';const h=document.createElement('b');h.textContent=def.question;p.append(h);def.options.forEach(([value,label])=>{const b=document.createElement('button');b.textContent=label;b.classList.toggle('selected',voted[id]===value);b.onclick=()=>{if(session.send({type:'vote',id,value})){voted[id]=value;try{sessionStorage.setItem('votes-'+room,JSON.stringify(voted))}catch(e){}renderPoll()}};p.append(b)});const n=document.createElement('span');n.className='note';n.textContent=voted[id]?'Vote recorded. You may change it while voting is open.':'Select one answer.';p.append(n)}}
-function controls(){const el=$('controls');el.replaceChildren();function range(label,min,max,step,value,fn){const d=document.createElement('div');d.className='note';d.textContent=label;const r=document.createElement('input');r.type='range';r.min=min;r.max=max;r.step=step;r.value=value;r.oninput=()=>fn(+r.value);el.append(d,r)}function b(label,fn){const x=document.createElement('button');x.textContent=label;x.onclick=fn;el.append(x)}const I=()=>frame.contentWindow.Interactives;if(state.hasCurtain)range('July 2000 ↔ July 2022',0,100,1,state.curtain,v=>I()?.setCurtain(v));if(state.hasMead)range('Lake Mead elevation (ft)',895,1100,5,state.elev,v=>I()?.setMeadElevation(v));if(state.hasPc)['463 policies','14 policies','Hidden risk','9 policies','4 alternatives'].forEach((t,i)=>b(t,()=>I()?.setPcPhase(i)));if(state.hasSow)b('Replay 500 futures',()=>I()?.replaySow());if(state.targets?.length)state.targets.forEach(t=>b(t.label,()=>frame.contentWindow.Deck?.focusById(t.id)));if(!el.children.length)el.textContent='No local parameters on this slide.';}
-function receive(m){state=m;$('slide-info').textContent=`${m.index+1}/${m.total} · ${m.meta.q} · ${m.meta.title}`;renderPoll();if(oldKey!==m.key){oldKey=m.key;controls()}update()}
-$('reconnect').onclick=()=>session.reconnect();session=connectSession({role:'audience',onState:receive,onStatus:(t,ok)=>{$('conn-badge').textContent=t;$('conn-badge').classList.toggle('status-ok',ok)}});
-</script></body></html>
+<!doctype html><html lang="en" class="audience"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>CE48V · Audience</title><link rel="stylesheet" href="css/phone.css?v=4.1"></head><body>
+<div class="top"><span>CE48V · Audience</span><span id="conn-badge">Connecting…</span></div>
+<section class="panel"><div class="aud-question" id="slide-info">Group 4 · Colorado River Basin</div><h1 class="aud-title" id="question-title">Welcome</h1><p class="note" id="aud-status">Join using the Audience QR on the projected screen.</p></section>
+<section class="panel" id="poll-panel" hidden><div class="label">Classroom vote</div><div id="poll" class="vote-block"></div><div id="poll-message" class="poll-message" role="status" aria-live="polite"></div></section>
+<section class="panel" id="local" hidden><h2 id="widget-title" class="widget-title"></h2><div id="local-controls"></div><p id="widget-note" class="note"></p></section>
+<section class="panel thank-you" id="end" hidden><strong>Thank you for listening and participating.</strong><p class="note">CE48V · Group 4 · Bonham et al. (2024)</p></section>
+<button id="reconnect">Reconnect</button>
+<template id="t-basin"><div class="map-widget"><img src="assets/hazal-basin.jpg" alt="Colorado River Basin map"><span class="station-dot" id="station-dot" hidden></span></div><div class="grid" id="basin-buttons"></div></template>
+<template id="t-curtain"><div class="curtain-wrap">
+<img alt="Lake Mead July 2000" data-base="image-5-1" data-pref="jpg" src="assets/image-5-1.jpg"/>
+<img alt="Lake Mead July 2022" data-base="image-5-2" data-pref="jpg" id="curtain-after" src="assets/image-5-2.jpg"/>
+<div id="curtain-line"></div>
+<span class="curtain-badge left">JULY 2000</span>
+<span class="curtain-badge right">JULY 2022</span>
+<input class="curtain-slider" id="curtain-range" max="100" min="0" type="range" value="50"/>
+</div><div class="row"><button data-curtain="100">July 2000</button><button data-curtain="50">Compare</button><button data-curtain="0">July 2022</button></div></template>
+<template id="t-mead"><div class="row"><strong id="mead-elev-val">1,045 ft</strong><span id="mead-status-badge"></span></div><input aria-label="Lake Mead elevation in feet" id="mead-slider" type="range" min="895" max="1100" step="5" value="1045"><div class="sim-grid">
+<div class="tank-wrap">
+<div class="tank-threshold" style="bottom: 51.2%;">1,000 ft · M1000</div>
+<div class="tank-threshold" style="bottom: 68.3%; border-color:var(--canyon); color:#FDBA74; background:none;">1,035 ft · Tier 1</div>
+<div class="tank-water" id="mead-water"></div>
+</div>
+<div id="policy-bars" style="display:flex; flex-direction:column; justify-content:center;"></div>
+</div></template>
+<template id="t-pc"><div class="btn-group" id="pc-phase-btns">
+<button class="phase-btn active" data-phase="0">All (463)</button>
+<button class="phase-btn" data-phase="1">Phase 1: Satisficing (14)</button>
+<button class="phase-btn danger-btn" data-phase="2">Phase 2: Maximin Trap!</button>
+<button class="phase-btn" data-phase="3">Brush &lt;2500 (9)</button>
+<button class="phase-btn" data-phase="4">Regret Finalists (4)</button>
+</div><div class="chart-box"><canvas height="285" id="pc-canvas" width="760"></canvas></div><span id="pc-count-badge"></span><div id="pc-caption" hidden></div></template>
+<template id="t-sow"><div class="row"><span id="sow-counter">0 / 500 SOWs</span><button id="sow-replay-btn">Replay</button></div><div class="chart-box"><canvas height="270" id="sow-canvas" width="540"></canvas></div><div class="row"><button id="sow-pause">Pause</button><button id="sow-play">Play</button></div><label class="note" for="sow-speed">Animation speed</label><input type="range" id="sow-speed" min="0.5" max="2" step="0.5" value="1"></template>
+<template id="t-scenario"><svg aria-label="Conceptual failure region for low inflow and high demand" class="scenario-diagram" role="img" viewbox="0 0 440 260"><path d="M50 20 V220 H420" fill="none" stroke="#a9c2d3" stroke-width="2"></path><text fill="#bcd2df" text-anchor="middle" x="235" y="247">Streamflow → wetter</text><text fill="#bcd2df" text-anchor="middle" transform="translate(18 120) rotate(-90)">Demand → higher</text><g id="scenario-points"></g><g data-reveal="1"><rect fill="#ef4444" fill-opacity=".14" height="95" rx="4" stroke="#f87171" stroke-dasharray="6 4" stroke-width="2" width="150" x="50" y="20"></rect><text fill="#ffaaaa" font-size="13" text-anchor="middle" x="125" y="38">Potential failure region</text></g></svg><button id="toggle-region">Show / hide failure region</button></template>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script><script src="js/config.js?v=4.1"></script><script src="js/interactives.js?v=4.1"></script><script src="js/client-sync.js?v=4.1"></script><script src="js/audience-v4.js?v=4.1"></script></body></html>
